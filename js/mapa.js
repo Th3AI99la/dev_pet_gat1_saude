@@ -14,6 +14,12 @@ const DRAG_THRESHOLD = 6;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const tint = index => Math.round(18 + index * 82 / (STEPS - 1));
+const eventClasses = ['described', 'limited'];
+const droughtClasses = ['advance', 'retreat', 'mixed', 'stable', 'other'];
+
+function swatch(label, color, pattern = '') {
+  return `<li><i class="${pattern}"${color ? ` style="--swatch:${color}"` : ''} aria-hidden="true"></i><span>${escape(label)}</span></li>`;
+}
 
 export function mountMap(geometry, cities, selectCity) {
   const svg = $('map');
@@ -357,7 +363,8 @@ export function mountMap(geometry, cities, selectCity) {
 
   /* ---------- Desenho ---------- */
 
-  return function draw({ scope, city, mapFocus, entries, selected, maximum, tone, display, categories, numeric, date, metric }) {
+  let legendMetric;
+  return function draw({ scope, city, mapFocus, entries, selected, maximum, tone, display, categories, numeric, date, metric, classes }) {
     const statewide = scope === 'state';
     const entersStatewide = statewide && !lastReading?.statewide;
     const key = `${date}/${metric}/${city}`;
@@ -388,28 +395,38 @@ export function mountMap(geometry, cities, selectCity) {
       stamp.animate([{ opacity: .55, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
     }
 
+    const hasNumeric = numeric && maximum > 0;
+    const classOf = value => classes
+      ? classes.bounds.filter(edge => edge === 0 ? value > edge : value >= edge).length
+      : hasNumeric ? Math.min(STEPS - 1, Math.floor(value / maximum * STEPS)) : 0;
+    const measurementColor = index => classes?.colors[index] ?? `color-mix(in srgb, ${tone} ${tint(index)}%, var(--map-ramp-base))`;
+    if (metric !== legendMetric) {
+      legendMetric = metric;
+      let labels;
+      if (classes) labels = classes.labels.map((label, index) => swatch(label, measurementColor(index)));
+      else if (hasNumeric) labels = Array.from({ length: STEPS }, (_, i) => {
+        const start = display(maximum * i / STEPS);
+        const end = display(maximum * (i + 1) / STEPS);
+        return swatch(`${start} a ${i === STEPS - 1 ? '' : '<'}${end}`, measurementColor(i));
+      });
+      else labels = (statewide ? droughtClasses : eventClasses).map(key => swatch(...categories[key]));
+      $('mapLegendTitle').textContent = classes ? `${classes.title} · ${classes.unit}` :
+        statewide ? 'Mudança relatada no boletim de seca' : hasNumeric ? 'Valor informado na planilha' : 'Situação do registro';
+      $('mapLegend').innerHTML = labels.join('') + swatch('Sem dados', '', 'legend-gap') +
+        (statewide ? '' : swatch('Fora do levantamento', '', 'legend-outside'));
+      $('mapLegendNote').textContent = statewide ? 'Classificação estadual por mês. A cor não indica a severidade em cada município.' :
+        'A cor mostra o valor associado ao município consultado. O restante do estado fica neutro.';
+    }
     if (statewide) {
-      const category = categories[selected.category];
-      svg.style.setProperty('--state-fill', category?.[1] ?? 'url(#mapGap)');
-      $('mapLegend').innerHTML = category
-        ? `<span class="map-key" style="--swatch:${category[1]}"><i></i> ${escape(category[0])}</span>`
-        : '<span class="map-key"><i></i> Sem registro</span>';
+      svg.style.setProperty('--state-fill', categories[selected.category]?.[1] ?? 'url(#mapGap)');
       return;
     }
 
     const focus = document.activeElement?.dataset?.rankCity;
-    const hasNumeric = numeric && maximum > 0;
-    const classOf = value => hasNumeric ? Math.min(STEPS - 1, Math.floor(value / maximum * STEPS)) : 0;
     const ranking = [...entries].sort((a, b) => {
       if (isNumber(a.value) && isNumber(b.value)) return b.value - a.value;
       return Number(a.value === null) - Number(b.value === null);
     });
-
-    const steps = Array.from({ length: STEPS }, (_, i) =>
-      `<b style="--step:${tint(i)}%" title="${escape(display(maximum * i / STEPS))} a ${escape(display(maximum * (i + 1) / STEPS))}"></b>`).join('');
-    $('mapLegend').innerHTML = hasNumeric
-      ? `<span class="map-scale" style="--map-tone:${tone}"><span>0</span><span class="map-steps">${steps}</span><span>${escape(display(maximum))}</span></span><span class="map-key"><i></i> Sem valor</span>`
-      : ['described', 'limited'].map(item => `<span class="map-key" style="--swatch:${categories[item][1]}"><i></i> ${escape(categories[item][0])}</span>`).join('') + '<span class="map-key"><i></i> Sem registro</span>';
 
     $('mapRanking').innerHTML = ranking.map(entry => {
       const value = entry.value === null ? 'Sem dados' : isNumber(entry.value) ? display(entry.value) : 'Com registro';
@@ -423,7 +440,7 @@ export function mountMap(geometry, cities, selectCity) {
       const measured = isNumber(entry.value);
       const available = entry.value !== null;
       const fill = !available ? 'url(#mapGap)'
-        : measured ? `color-mix(in srgb, ${tone} ${tint(classOf(entry.value))}%, var(--map-ramp-base))`
+        : measured ? measurementColor(classOf(entry.value))
           : categories[entry.category]?.[1] ?? '#b5d8c1';
       node.setAttribute('aria-pressed', String(entry.id === mapFocus));
       node.classList.toggle('map-reference', !mapFocus && entry.id === city);

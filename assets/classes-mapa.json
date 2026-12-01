@@ -1,0 +1,23 @@
+{
+  "rain": {
+    "title": "Chuva acumulada no mês",
+    "unit": "mm",
+    "bounds": [0, 50, 150, 250, 350],
+    "labels": ["0", ">0 a <50", "50 a <150", "150 a <250", "250 a <350", "350 ou mais"],
+    "colors": ["#f0f7ff", "#cfe5fb", "#8ac1ee", "#438ecb", "#235b9c", "#163761"]
+  },
+  "humidity": {
+    "title": "Umidade relativa média do mês",
+    "unit": "%",
+    "bounds": [40, 50, 60, 70, 80],
+    "labels": ["Abaixo de 40", "40 a <50", "50 a <60", "60 a <70", "70 a <80", "80 ou mais"],
+    "colors": ["#f4e6cc", "#dfcf9f", "#a9cbaa", "#73bbaa", "#359688", "#185d57"]
+  },
+  "lowHumidity": {
+    "title": "Dias com umidade média diária abaixo de 40%",
+    "unit": "dias",
+    "bounds": [0, 5, 10, 15, 20],
+    "labels": ["0", "1 a 4", "5 a 9", "10 a 14", "15 a 19", "20 ou mais"],
+    "colors": ["#fffaf0", "#fee8b6", "#f8c46c", "#e99539", "#c05c27", "#893c22"]
+  }
+}
