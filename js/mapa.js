@@ -16,6 +16,14 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const tint = index => Math.round(18 + index * 82 / (STEPS - 1));
 const eventClasses = ['described', 'limited'];
 const droughtClasses = ['advance', 'retreat', 'mixed', 'stable', 'other'];
+const legendDescriptions = {
+  Chuva: 'As cores mais escuras indicam maior volume de chuva somado no mês. As faixas em milímetros são as mesmas em todos os meses.',
+  Umidade: 'A cor indica a média mensal da umidade relativa. Use Baixa umidade para consultar a contagem de dias abaixo do limiar da planilha.',
+  'Baixa umidade': 'As cores mais escuras indicam mais dias com umidade relativa média diária abaixo de 40%, conforme o critério da planilha.',
+  Queimadas: 'A cor representa o valor da coluna de média da planilha. O cálculo e a unidade estão em aberto.',
+  Eventos: 'As cores agrupam as descrições do mês. Dados limitados indica que a fonte registrou uma ressalva de qualidade.',
+  Seca: 'As cores resumem a mudança descrita no boletim para Goiás. Avanço indica agravamento, recuo indica atenuação e estabilidade indica manutenção do quadro.',
+};
 
 function swatch(label, color, pattern = '') {
   return `<li><i class="${pattern}"${color ? ` style="--swatch:${color}"` : ''} aria-hidden="true"></i><span>${escape(label)}</span></li>`;
@@ -414,8 +422,13 @@ export function mountMap(geometry, cities, selectCity) {
         statewide ? 'Mudança relatada no boletim de seca' : hasNumeric ? 'Valor informado na planilha' : 'Situação do registro';
       $('mapLegend').innerHTML = labels.join('') + swatch('Sem dados', '', 'legend-gap') +
         (statewide ? '' : swatch('Fora do levantamento', '', 'legend-outside'));
-      $('mapLegendNote').textContent = statewide ? 'Classificação estadual por mês. A cor não indica a severidade em cada município.' :
-        'A cor mostra o valor associado ao município consultado. O restante do estado fica neutro.';
+      $('mapLegendNote').textContent = legendDescriptions[metric];
+      const terms = statewide
+        ? [['Sem dados', 'Mês sem boletim estadual utilizável na planilha.'], ['Avanço e recuo', 'Áreas com agravamento e áreas com atenuação no mesmo boletim.']]
+        : [['Sem dados', 'Município estudado sem valor utilizável no mês.'], ['Fora do levantamento', 'Município que não integra a amostra de sete cidades.']];
+      if (hasNumeric && !statewide) terms.unshift(['Zero', 'Valor registrado na planilha.']);
+      $('mapLegendTerms').innerHTML = terms.map(([label, meaning]) =>
+        `<div><dt>${escape(label)}</dt><dd>${escape(meaning)}</dd></div>`).join('');
     }
     if (statewide) {
       svg.style.setProperty('--state-fill', categories[selected.category]?.[1] ?? 'url(#mapGap)');
