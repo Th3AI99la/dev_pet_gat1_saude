@@ -26,7 +26,6 @@
     <aside id="sideMenu" class="side-menu">
       <nav aria-label="Seções da análise">
         <a href="#territorio" aria-current="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>Mapa</a>
-        <a href="#figuras"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 16 5-5 4 4 3-3 5 5"/><circle cx="16" cy="8.5" r="1"/></svg>Mapas para slides</a>
         <a href="#goias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 15l4-5 4 2 6-7m-4 0h4v4"/></svg>Clima de Goiás</a>
         <a href="#series"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-4 3 2 5-6"/></svg>Gráficos</a>
         <a href="#recorrencia"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h2m3 0h2"/></svg>Recorrência</a>
@@ -88,7 +87,10 @@
             </div>
             <p id="mapLegendTitle" class="map-legend-title"></p>
             <ul id="mapLegend" class="map-legend-swatches"></ul>
-            <p id="mapLegendNote"></p>
+            <div class="map-legend-guide">
+              <p id="mapLegendNote"></p>
+              <dl id="mapLegendTerms"></dl>
+            </div>
           </section>
           <section id="timeline" class="playback" aria-labelledby="timelineTitle">
             <div class="playback-head">
@@ -116,23 +118,6 @@
           </section>
         </article>
       </div>
-
-      <section id="figuras" class="panel figures-panel" aria-labelledby="figuresTitle">
-        <div class="card-head">
-          <h2 id="figuresTitle">Mapas para slides</h2>
-          <p class="muted">Imagens em PNG, 2400 × 1350 px, com período, legenda e fontes.</p>
-        </div>
-        <div class="figures-grid">
-          <article><img src="figuras/01_chuva_acumulada_mensal.png" width="2400" height="1350" loading="lazy" alt="Mapa de chuva acumulada em abril e agosto de 2025 nos municípios do GAT 1.">
-            <div><h3>Chuva acumulada no mês</h3><p>Abril e agosto de 2025 · Planilha do GAT 1</p><a href="figuras/01_chuva_acumulada_mensal.png" download>Baixar PNG de chuva mensal</a></div></article>
-          <article><img src="figuras/02_dias_de_baixa_umidade.png" width="2400" height="1350" loading="lazy" alt="Dias com umidade média diária abaixo de 40% em setembro de 2023 e agosto de 2026.">
-            <div><h3>Dias de baixa umidade</h3><p>Setembro de 2023 e agosto de 2026 · Planilha do GAT 1</p><a href="figuras/02_dias_de_baixa_umidade.png" download>Baixar PNG de baixa umidade</a></div></article>
-          <article><img src="figuras/03_tempestades_registros_oficiais.png" width="2400" height="1350" loading="lazy" alt="Registros municipais de desastres associados a tempestades em Goiás, de 2017 a 2025.">
-            <div><h3>Desastres associados a tempestades</h3><p>2017–2025 · Atlas Digital de Desastres</p><a href="figuras/03_tempestades_registros_oficiais.png" download>Baixar PNG de tempestades</a></div></article>
-          <article><img src="figuras/04_chuva_anual_media_goias.png" width="2400" height="1350" loading="lazy" alt="Mapa em grade da chuva anual média em Goiás em 1961–1990 e 1991–2020.">
-            <div><h3>Chuva anual média em Goiás</h3><p>1961–1990 e 1991–2020 · CRU TS 4.09</p><a href="figuras/04_chuva_anual_media_goias.png" download>Baixar PNG de chuva anual</a></div></article>
-        </div>
-      </section>
 
       <section class="panel state-panel" id="goias" aria-labelledby="stateTitle">
         <div class="card-head">

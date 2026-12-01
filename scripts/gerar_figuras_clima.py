@@ -17,7 +17,6 @@ from matplotlib import patheffects
 from matplotlib.font_manager import fontManager
 from matplotlib.path import Path as MapPath
 from matplotlib.patches import PathPatch, Rectangle
-from netCDF4 import Dataset, num2date
 import numpy as np
 
 
@@ -221,6 +220,8 @@ def geographic_axes(fig, path, extent):
 
 
 def climate_figure(path, state, page_data, output):
+    from netCDF4 import Dataset, num2date
+
     source = page_data["metrics"]["rain"]["source"]
     if digest(path) != source["sha256"]:
         raise ValueError("O arquivo CRU não confere com a fonte do painel.")

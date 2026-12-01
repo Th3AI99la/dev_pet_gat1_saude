@@ -1,6 +1,6 @@
 # Clima em Goiás
 
-Painel local do PET-Saúde Clima, GAT 1. O recorte vai de janeiro de 2017 a dezembro de 2026, com cobertura parcial em 2026. O menu lateral leva ao mapa, aos gráficos, à recorrência e à planilha completa. Os cinco botões abaixo do mapa trocam o indicador. A linha do tempo, os gráficos, a recorrência e os avisos estaduais têm períodos independentes. Ao trocar o recorte municipal, o mapa e o gráfico anual procuram o mês com valor mais próximo dentro do ano escolhido em cada seção. O tema é salvo no navegador.
+Painel local do PET-Saúde Clima, GAT 1. O recorte vai de janeiro de 2017 a dezembro de 2026, com cobertura parcial em 2026. O menu lateral leva ao mapa, aos gráficos, à recorrência e à planilha completa. Os seis botões acima do mapa trocam o indicador e atualizam a explicação da legenda. A linha do tempo, os gráficos, a recorrência e os avisos estaduais têm períodos independentes. Ao trocar o recorte municipal, o mapa e o gráfico anual procuram o mês com valor mais próximo dentro do ano escolhido em cada seção. O tema é salvo no navegador.
 
 Na linha do tempo, escolha um ano e clique em um mês com dados. **Reproduzir** começa no período escolhido e avança pelos anos da série. Trocar o ano durante a reprodução mantém a sequência ativa a partir do novo período. **Estado inteiro** inclui os meses em cinza. Na visão municipal, a reprodução avança pelos meses com valor. Um zero registrado continua selecionável. O explorador da planilha mantém os registros originais para conferência.
 
@@ -62,7 +62,7 @@ Sem `--planilha`, os dois scripts usam `fontes/originais/mapeamento por região.
 
 ## Figuras para slides
 
-O painel inclui quatro PNGs 16:9 em `site/figuras/`. A entrega do acervo inclui as tabelas auxiliares e uma ficha de leitura. O script `scripts/gerar_figuras_clima.py` usa os JSON do GAT 1, a malha do IBGE, o CSV oficial do Atlas e o NetCDF anual de precipitação do CRU TS. Os hashes do Atlas e do CRU são verificados antes da geração.
+As figuras 16:9 para slides são guardadas no acervo local em `06_Entregas/Apresentacoes/`. O script `scripts/gerar_figuras_clima.py` usa os JSON do GAT 1, a malha do IBGE, o CSV oficial do Atlas e o NetCDF anual de precipitação do CRU TS. Os hashes do Atlas e do CRU são verificados antes da geração.
 
 ```powershell
 python -m pip install matplotlib netCDF4
@@ -70,6 +70,12 @@ python scripts/gerar_figuras_clima.py --atlas 'C:\caminho\BD_Atlas_1991_2025_v1.
 ```
 
 A figura de tempestades usa os registros administrativos de Goiás do grupo COBRADE 1.3.2, de 2017 a 2025, pela data da ocorrência. O CSV do Atlas é uma fonte complementar. A imagem de chuva anual usa a grade de 0,5° para todo o estado e compara 1961–1990 a 1991–2020. [Atlas Digital de Desastres, Sedec/MIDR](https://atlasdigital.mdr.gov.br/paginas/downloads.xhtml) · [Fonte da série estadual de precipitação](fontes/README.md#série-climática-estadual)
+
+O script municipal usa os mesmos dados do painel e o CSV de Goiás gerado no passo anterior. Produz um mapa com séries ou registros qualitativos para cada município do levantamento.
+
+```powershell
+python scripts/gerar_figuras_municipios.py --atlas-goias 'tmp\figuras\tempestades_registros_atlas_goias.csv' --saida 'tmp\figuras\Municipios'
+```
 
 ## Publicação
 
