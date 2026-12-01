@@ -78,17 +78,7 @@ html .territory-grid #map { width: 100%; height: clamp(435px, 43vw, 575px); }
 #map.map-zoomed .marker text { font-size: 16px; }
 #map .map-pulse { pointer-events: none; fill: none; stroke: #fae0a0; stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
 #map .map-group-hidden { display: none; }
-.map-dock { margin: 0 14px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; }
-html .map-dock .metrics { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 3px; padding: 4px; background: var(--surface-alt); }
-html .map-dock .metric { border: 1px solid transparent; padding: 5px 2px; min-height: 42px; font-size: clamp(.7rem,1.05vw,.88rem); gap: 5px; }
-html .map-dock .metric[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: var(--line-strong); box-shadow: inset 0 -3px var(--tone); }
-.map-dock .map-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 16px; padding: 7px 10px; font-size: .72rem; }
 #mapScope { font-weight: 600; }
-.map-footer #mapLegend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }
-.map-scale, .map-key { display: inline-flex; align-items: center; gap: 6px; }
-.map-scale i { width: clamp(48px,7vw,105px); height: 7px; border-radius: 9px; background: linear-gradient(to right, color-mix(in srgb, var(--map-tone) 40%, #8faea1), var(--map-tone)); }
-.map-key i { width: 10px; height: 10px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--swatch, repeating-linear-gradient(-45deg,transparent 0 2px,var(--line-strong) 2px 3px)); }
-.map-credit { white-space: nowrap; margin-left: auto; }
 .map-comparison { margin: auto 14px 12px; border-top: 1px solid var(--line); padding-top: 10px; }
 .map-comparison h3 { font-size: .85rem; }
 .map-ranking { display: grid; gap: 3px; margin-top: 6px; }
@@ -166,7 +156,6 @@ html[data-theme="dark"] :is(.chart-reference,.chart-reference-dot) { stroke: #df
   #mapStage .map-stamp { background: none; border: 0; padding: 0; }
   .map-reset-view { min-height: 34px; }
   .map-preview { position: relative; inset: auto; max-width: 100%; border: 0; border-top: 1px solid #85a29169; border-radius: 0; min-height: 45px; }
-  html .map-dock .metric { min-height: 46px; flex-direction: column; gap: 3px; padding-inline: 1px; }
 }
 @media (max-width: 1040px) {
   .month-rail { grid-template-columns: repeat(6,minmax(0,1fr)); }
@@ -198,12 +187,11 @@ html[data-theme="dark"] :is(.chart-reference,.chart-reference-dot) { stroke: #df
   html .frame.dashboard-shell, html .frame.masthead { width: calc(100% - 22px); }
   .masthead .brand img { width: 39px; height: 39px; }
   .map-heading { padding-inline: 11px; }
-  .map-dock, html .map-panel #timeline { margin-inline: 8px; }
+  html .map-panel #timeline { margin-inline: 8px; }
   html .map-panel #timeline { padding: 8px; }
   .map-heading .city-select > span { font-size: .74rem; }
   .map-heading #city { max-width: 100%; }
   .map-heading .city-select { margin-left: 0; }
-  html .map-dock .metric { font-size: clamp(.64rem,2.75vw,.72rem); }
   html .playback #play { padding-inline: 6px; }
   #playIcon { width: 16px; height: 16px; }
 }

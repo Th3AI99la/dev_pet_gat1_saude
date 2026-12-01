@@ -78,7 +78,6 @@ h3 { font-size: 1rem; }
 .marker[aria-pressed="true"] .pin, .marker:hover .pin { fill: #e5b46d; stroke: #ffe3ad; }
 .marker[aria-pressed="true"] .pin-ring, .marker:focus-visible .pin-ring { opacity: 1; }
 .marker:focus-visible { outline: none; }
-.map-footer { padding: 11px 16px; color: var(--muted); font-size: .8rem; }
 .selected-dot { background: #c59145; vertical-align: 0; }
 .detail-panel { display: flex; flex-direction: column; }
 .period-box { padding: 12px 14px 7px; margin: 0 19px 12px; background: #f4f7f1; border: 1px solid var(--line); border-radius: 12px; }

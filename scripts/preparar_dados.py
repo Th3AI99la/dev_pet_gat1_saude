@@ -1,5 +1,6 @@
 """Transforma a planilha recebida e a malha do IBGE em arquivos para o painel."""
 import argparse
+from calendar import monthrange
 from collections import Counter, defaultdict
 from hashlib import sha256
 from itertools import chain
@@ -68,6 +69,10 @@ COVERAGE = {"rain": r"precipitacao|prec", "humidity": r"umidade|rh|ur"}
 BLOCKED = re.compile(
     r"^(?:dados insuficientes|sem dados (?:mensais|validos|representativos)|ausencia de dados|"
     r"mes sem dados|sem registros validos|falha de dados|dados muito incompletos)"
+)
+LOW_DAYS = re.compile(
+    r"\b(\d+)\s+dia(?:s|\(s\))?\s+com\s+(?:ur|umidade(?: relativa)?)\s+"
+    r"media\s+diaria\s*(?:<|abaixo\s+de)\s*40\s*%"
 )
 
 
@@ -177,6 +182,11 @@ def read_workbook(path):
                 record["status"] = "Código de estação divergente"
             else:
                 record["values"], record["status"] = quantities(event, description, reference, notes)
+                counts = {int(n) for field in (event, description) for n in LOW_DAYS.findall(norm(field))}
+                if "humidity" in record["values"] and len(counts) == 1:
+                    count = counts.pop()
+                    if count <= monthrange(int(period[:4]), int(period[5:]))[1]:
+                        record["values"]["lowHumidity"] = count
             meteo[(city[0], period)].append(record)
 
         city_data = {key: {"name": name, "region": region, "station": station, "ibge": code, "months": {}} for key, name, region, station, code in LOCATIONS}

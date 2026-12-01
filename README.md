@@ -6,7 +6,7 @@ Na linha do tempo, escolha um ano e clique em um mês com dados. **Reproduzir** 
 
 O mapa abre com **Estado de Goiás** no seletor e destaque no contorno estadual. Selecione um município no mapa, no seletor ou na lista do mês para aproximar seu limite. O botão **Estado inteiro** restaura o enquadramento geral e preserva o período de cada seção. Para chuva, umidade, queimadas e eventos, a visão geral indica a cobertura dos municípios da planilha. Os gráficos e a recorrência usam o último município selecionado, indicado em suas respectivas seções. As hachuras identificam lacunas e o Monitor de Secas usa a escala estadual. As transições respeitam a preferência de movimento reduzido do navegador.
 
-O mapa usa uma base cartográfica neutra, com uma escala de cor para o indicador selecionado. Os marcadores quadrados indicam disponibilidade, com valor junto ao nome ou a indicação **Sem dados**. Em telas estreitas, o mapa prioriza o rótulo do município selecionado. Os botões **+**, **−** e **Estado inteiro** controlam o enquadramento.
+O mapa usa uma base cartográfica neutra. A legenda distingue valores, lacunas hachuradas e municípios fora do levantamento. Chuva, umidade média e baixa umidade mantêm faixas fixas entre meses, declaradas em `site/assets/classes-mapa.json`. **Baixa umidade** conta os dias com umidade relativa média diária abaixo de 40% nos meses com contagem explícita e umidade validada na planilha. Os marcadores mostram o valor ou a indicação **Sem dados**. Em telas estreitas, o mapa prioriza o rótulo do município selecionado; os indicadores ficam em duas linhas antes do mapa.
 
 O link **Histórico climático** abre a evolução anual de temperatura média e precipitação acumulada de 1901 a 2024. Clique em uma barra do gráfico ou use as setas para escolher o ano. O gráfico mostra o desvio de cada ano ante a média 1991–2020 e compara os períodos 1961–1990 e 1991–2020. As estimativas estaduais usam a grade CRU TS 4.09. Em **Sinais e avisos**, as setas mudam o ano e os botões dos meses abrem os boletins da planilha. A seção destaca avanço ou agravamento, inclusive quando acompanhado de recuo em outras áreas. Os links do CIMEHGO e do INMET levam às publicações vigentes. [Procedimento de cálculo e fontes](fontes/README.md#série-climática-estadual)
 
@@ -60,9 +60,20 @@ Sem `--planilha`, os dois scripts usam `fontes/originais/mapeamento por região.
 - Em **Recorrência mês a mês**, escolha um mês para ver uma linha por ano. As barras comparam os valores do mesmo mês. Seca e Eventos têm rótulos no lugar de barras. Clique na linha de um ano com dados para abrir o detalhe e acessar a síntese da aba original. O período consultado é independente das outras seções. O CSV exporta os 120 meses do indicador e local selecionados, com valor, situação, linha e fonte informada.
 - A cartografia usa a API de Malhas do IBGE, qualidade mínima e os 246 municípios de Goiás. Os marcadores indicam posições aproximadas calculadas das geometrias, com ajuste visual de rótulo. As fontes meteorológicas foram identificadas na planilha, sem recomputar as séries a partir das observações horárias.
 
-## Publicação futura
+## Figuras para slides
 
-`site/` é a saída estática. O navegador usa HTML, CSS, JavaScript e JSON locais com caminhos relativos. O Python prepara os dados antes da publicação e serve a versão de desenvolvimento. O GitHub Pages pode receber o conteúdo de `site/` como artefato de uma futura ação de publicação. O plano da conta precisa aceitar Pages para o repositório privado e a visibilidade do site deve ser conferida separadamente da visibilidade do repositório. Para publicação com acesso restrito, confirme a opção disponível na conta antes de enviar os dados.
+O painel inclui quatro PNGs 16:9 em `site/figuras/`. A entrega do acervo inclui as tabelas auxiliares e uma ficha de leitura. O script `scripts/gerar_figuras_clima.py` usa os JSON do GAT 1, a malha do IBGE, o CSV oficial do Atlas e o NetCDF anual de precipitação do CRU TS. Os hashes do Atlas e do CRU são verificados antes da geração.
+
+```powershell
+python -m pip install matplotlib netCDF4
+python scripts/gerar_figuras_clima.py --atlas 'C:\caminho\BD_Atlas_1991_2025_v1.1_2026.08.06_Consolidado.csv' --cru 'C:\caminho\pr.nc' --saida 'tmp\figuras'
+```
+
+A figura de tempestades usa os registros administrativos de Goiás do grupo COBRADE 1.3.2, de 2017 a 2025, pela data da ocorrência. O CSV do Atlas é uma fonte complementar. A imagem de chuva anual usa a grade de 0,5° para todo o estado e compara 1961–1990 a 1991–2020. [Atlas Digital de Desastres, Sedec/MIDR](https://atlasdigital.mdr.gov.br/paginas/downloads.xhtml) · [Fonte da série estadual de precipitação](fontes/README.md#série-climática-estadual)
+
+## Publicação
+
+`site/` é a saída estática. O Python prepara os dados antes da publicação e serve a versão de desenvolvimento. O GitHub Pages publica os arquivos de `site/` na raiz da branch `gh-pages`, com `.nojekyll`. Depois de mudar a `main`, sincronize a cópia de publicação e verifique a execução e o site público. [Painel publicado](https://th3ai99la.github.io/dev_pet_gat1_saude/)
 
 O SharePoint fica como possível origem de arquivos para a equipe em uma etapa posterior. Nesta etapa, a importação usa o XLSX local e funciona sem conta ou plugin de armazenamento.
 
