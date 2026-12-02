@@ -31,15 +31,21 @@
         <div id="healthTopics" class="health-topics"></div>
       </section>
       <div class="health-grid">
-        <section class="panel health-panel" aria-labelledby="healthMapTitle">
-          <div class="health-panel-head"><h2 id="healthMapTitle">Macrorregiões de saúde</h2><p id="healthMapUnit"></p></div>
-          <svg id="healthMap" class="health-map" aria-labelledby="healthMapTitle"></svg>
+        <section class="panel health-panel" id="healthMapPanel" aria-labelledby="healthMapTitle">
+          <div class="health-panel-head"><h2 id="healthMapTitle" tabindex="-1">Macrorregiões de saúde</h2><p id="healthMapUnit"></p></div>
+          <div class="health-map-controls" id="healthMapControls" hidden>
+            <label>Ano <select id="healthMapYear"></select></label>
+            <label>Mês <select id="healthMapMonth"></select></label>
+            <button type="button" id="healthMapReset" class="theme-action">Visão geral</button>
+          </div>
+          <p id="healthMapSummary" class="health-map-summary" aria-live="polite" aria-atomic="true"></p>
+          <svg id="healthMap" class="health-map" role="group" aria-labelledby="healthMapTitle" aria-describedby="healthMapUnit"></svg>
           <ul id="healthLegend" class="health-legend" aria-label="Faixas de contagem"></ul>
           <div id="healthRegions" class="health-regions" aria-label="Selecionar macrorregião"></div>
-          <p class="health-map-detail">Abra uma macrorregião para ver sua evolução no tempo.</p>
+          <p id="healthMapNote" class="health-map-detail"></p>
         </section>
         <section class="panel health-panel" aria-labelledby="healthChartTitle">
-          <div class="health-panel-head"><h2 id="healthChartTitle">Distribuição dos registros</h2><p>Abra uma barra para ver o detalhe do ano, mês ou região.</p></div>
+          <div class="health-panel-head"><h2 id="healthChartTitle">Distribuição dos registros</h2><p>Dados da planilha do GAT 1. Selecione um ano, mês ou macrorregião nas barras para atualizar o mapa.</p></div>
           <div id="healthDimensions" class="health-dimensions" aria-label="Recortes dos dados"></div>
           <div class="health-filters" role="group" aria-label="Filtros da distribuição">
             <label>Ordenar<select id="healthOrder">
@@ -89,15 +95,5 @@
       </details>
     </div>
   </main>
-  <dialog id="healthDetailDialog" class="health-dialog" aria-labelledby="healthDetailTitle">
-    <div class="health-dialog-head">
-      <div><p id="healthDetailTopic"></p><h2 id="healthDetailTitle"></h2></div>
-      <button type="button" class="theme-action" id="healthDetailClose" autofocus>Fechar</button>
-    </div>
-    <div class="health-dialog-body">
-      <label class="health-detail-year" id="healthDetailYearField" hidden>Ano no detalhe <select id="healthDetailYear"></select></label>
-      <div id="healthDetailContent" aria-live="polite"></div>
-    </div>
-  </dialog>
 </body>
 </html>

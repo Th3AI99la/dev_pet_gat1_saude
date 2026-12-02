@@ -1,5 +1,5 @@
 import { byId as $, escapeHtml as escape, mountTheme } from './ui.js';
-import { mountHealthDetails } from './saude-detalhe.js';
+import { mountHealthMap } from './saude-detalhe.js';
 
 const NUMBER = new Intl.NumberFormat('pt-BR');
 const PERCENT = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 2 });
@@ -19,12 +19,11 @@ const topicNotes = {
 };
 const selected = { topic: 'falciforme', dimension: 'ano', order: 'natural', measure: 'count',
   periodStatus: 'all' };
-let data, geometry, details;
+let data, healthMap;
 
 const topic = () => data.topics[selected.topic];
 const distribution = () => topic().distributions[selected.dimension];
 const status = row => data.periodStatus[row.year] ?? '';
-const regionRows = () => topic().distributions.macro.rows.filter(row => row.code);
 
 function visibleRows() {
   const { rows } = distribution();
@@ -44,31 +43,6 @@ function tableView(rows) {
   return { rows, total, subtotal, totalCell: '', filtered: true };
 }
 
-function renderMap() {
-  const { colors, mapStep, indicator } = topic();
-  const regionColor = count => colors[Math.min(colors.length - 1, Math.floor(count / mapStep))];
-  const regions = regionRows();
-  const map = $('healthMap');
-  $('healthMapUnit').textContent = `${indicator} · ${data.period}`;
-  map.setAttribute('viewBox', `54 9 ${geometry.width - 108} ${geometry.height - 20}`);
-  map.innerHTML = `<path class="health-state" d="${escape(geometry.state)}" fill-rule="evenodd"></path>` +
-    regions.map(row => `<path class="health-region" d="${escape(geometry.regions[row.code].path)}" fill="${regionColor(row.count)}" fill-rule="evenodd"
-      role="button" tabindex="0" data-region="${row.code}" aria-haspopup="dialog" aria-label="${escape(row.label)} · ${format(row.count)} registros">
-      <title>${escape(row.label)} · ${format(row.count)} registros</title></path>`).join('');
-  $('healthLegend').innerHTML = colors.map((color, index) => {
-    const start = index * mapStep;
-    const range = index === colors.length - 1 ? `${format(start)} ou mais` : `${format(start)}–${format(start + mapStep - 1)}`;
-    return `<li><i style="--chip:${color}" aria-hidden="true"></i>${range}</li>`;
-  }).join('');
-  $('healthRegions').innerHTML = regions.map(row => `<button type="button" data-region="${row.code}" aria-haspopup="dialog">
-    <i style="--chip:${regionColor(row.count)}" aria-hidden="true"></i><span>${escape(row.label)}</span><strong>${format(row.count)}</strong></button>`).join('');
-}
-
-function openRegion(code) {
-  const row = regionRows().find(entry => entry.code === code);
-  if (row) details.open('macro', row);
-}
-
 function renderDistribution() {
   const { rows: full, total } = distribution();
   const rows = visibleRows();
@@ -84,9 +58,14 @@ function renderDistribution() {
   $('healthBars').innerHTML = `<ol aria-label="${escape(title)}">${rows.map(row => {
     const datumStatus = status(row);
     const fraction = percent ? row.share ?? row.count / total : row.count / max;
-    return `<li><button type="button" data-health-category="${escape(row.cells)}" class="health-bar${datumStatus ? ' provisional' : ''}" aria-haspopup="dialog">
-      <span>${escape(row.label)}${datumStatus ? `<small>${escape(datumStatus)}</small>` : ''}</span>
-      <i aria-hidden="true" style="--bar-width:${fraction * 100}%"></i><strong>${percent ? share(row, total) : format(row.count)}</strong></button></li>`;
+    const interactive = selected.dimension === 'macro' ? Boolean(row.code) :
+      selected.dimension !== 'idade' && healthMap.temporalAvailable();
+    const className = `health-bar${datumStatus ? ' provisional' : ''}`;
+    const fields = `<span>${escape(row.label)}${datumStatus ? `<small>${escape(datumStatus)}</small>` : ''}</span>
+      <i aria-hidden="true" style="--bar-width:${fraction * 100}%"></i><strong>${percent ? share(row, total) : format(row.count)}</strong>`;
+    return interactive
+      ? `<li><button type="button" data-health-category="${escape(row.cells)}" class="${className}" aria-controls="healthMapPanel">${fields}</button></li>`
+      : `<li><div class="${className}">${fields}</div></li>`;
   }).join('')}</ol>`;
   const view = tableView(rows);
   $('healthRows').innerHTML = view.rows.map(row => `<tr><th scope="row">${escape(row.label)}${status(row) ? `<small>${escape(status(row))}</small>` : ''}</th>
@@ -106,9 +85,8 @@ function renderTopic() {
     `<button type="button" class="theme-action" data-dimension="${key}">${dimensions[key][0]}</button>`).join('');
   $('healthSource').textContent = `Planilha do GAT 1 (XLS-004), aba ${current.sheet.trim()}. Origem indicada na planilha: ${sourceNames[current.source]} (${current.source}), Ministério da Saúde.`;
   $('healthTopicNote').textContent = topicNotes[selected.topic];
-  renderMap();
+  healthMap.update();
   renderDistribution();
-  details.update();
 }
 
 function download() {
@@ -135,11 +113,11 @@ async function getJson(file) {
 
 async function start() {
   mountTheme();
-  let official;
-  [data, geometry, official] = await Promise.all([
+  const [workbook, geometry, official] = await Promise.all([
     getJson('dados-saude'), getJson('mapa-saude'), getJson('saude-detalhes').catch(() => null),
   ]);
-  details = mountHealthDetails(official, geometry, () => selected.topic, topic, data.periodStatus);
+  data = workbook;
+  healthMap = mountHealthMap(official, geometry, () => selected.topic, topic, data.periodStatus, data.period);
   $('healthTopics').innerHTML = Object.entries(data.topics).map(([key, entry]) =>
     `<button type="button" data-topic="${key}" style="--topic-accent:${entry.colors[4]};--topic-soft:${entry.colors[0]}">
       <strong>${escape(entry.title)}</strong><span>${entry.cid ? `${entry.cid} · ` : ''}${entry.source}</span>
@@ -168,18 +146,18 @@ async function start() {
   $('healthBars').addEventListener('click', event => {
     const button = event.target.closest('[data-health-category]');
     const row = button && distribution().rows.find(entry => entry.cells === button.dataset.healthCategory);
-    if (row) details.open(selected.dimension, row);
+    if (row) healthMap.show(selected.dimension, row);
   });
   for (const id of ['healthMap', 'healthRegions']) {
     $(id).addEventListener('click', event => {
       const region = event.target.closest('[data-region]');
-      if (region) openRegion(region.dataset.region);
+      if (region) healthMap.toggleArea(region.dataset.region);
     });
   }
   $('healthMap').addEventListener('keydown', event => {
     if (!event.target.dataset.region || !['Enter', ' '].includes(event.key)) return;
     event.preventDefault();
-    openRegion(event.target.dataset.region);
+    healthMap.toggleArea(event.target.dataset.region);
   });
   $('healthCsv').addEventListener('click', download);
   renderTopic();
