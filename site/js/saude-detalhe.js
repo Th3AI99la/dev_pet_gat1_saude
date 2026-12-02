@@ -1,31 +1,13 @@
 import { byId as $, escapeHtml as escape } from './ui.js';
 
 const NUMBER = new Intl.NumberFormat('pt-BR');
-const PERCENT = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 2 });
 const countLabel = count => count === null ? 'Sem dados' : NUMBER.format(count);
 const MONTHS = 'Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' ');
 const SHORT = MONTHS.map(month => month.slice(0, 3));
-const LABELS = { ano: 'Ano', mes: 'Mês', macro: 'Macrorregião', idade: 'Idade da mãe' };
 
 function sum(values) {
   const present = values.filter(value => typeof value === 'number');
   return present.length ? present.reduce((left, right) => left + right, 0) : null;
-}
-
-function displayBars(entries, accent, active = '') {
-  const maximum = Math.max(1, ...entries.map(entry => entry.count ?? 0));
-  return `<ul class="health-detail-bars">${entries.map(entry => `<li class="${entry.label === active ? 'is-detail-active' : ''}">
-    <span>${escape(entry.label)}${entry.status ? `<small>${escape(entry.status)}</small>` : ''}</span>
-    <i aria-hidden="true" style="--detail-width:${100 * (entry.count ?? 0) / maximum}%;--detail-fill:${accent}"></i>
-    <strong>${countLabel(entry.count)}</strong></li>`).join('')}</ul>`;
-}
-
-function card(label, value, caption) {
-  return `<div class="health-detail-stat"><span>${escape(label)}</span><strong>${escape(value)}</strong><small>${escape(caption)}</small></div>`;
-}
-
-function graph(title, content) {
-  return `<section class="health-detail-graph"><h3>${escape(title)}</h3>${content}</section>`;
 }
 
 function yearTrend(entries, color, indicator) {
@@ -49,32 +31,21 @@ function yearTrend(entries, color, indicator) {
     </svg>`;
 }
 
-function regionalMap(geometry, entries, colors, period, unit) {
-  const max = Math.max(1, ...entries.map(entry => entry.count ?? 0));
-  return `<svg class="health-detail-map" viewBox="54 9 ${geometry.width - 108} ${geometry.height - 20}" role="img"
-    aria-label="${escape(`${unit} por macrorregião de residência · ${period}`)}">
-    <path class="health-state" d="${escape(geometry.state)}" fill-rule="evenodd"></path>${entries.filter(entry => geometry.regions[entry.code]).map(entry => {
-      const index = Math.max(1, Math.ceil((colors.length - 1) * (entry.count ?? 0) / max));
-      const fill = entry.count === null ? 'var(--line)' : entry.count === 0 ? colors[0] : colors[index];
-      return `<path d="${escape(geometry.regions[entry.code].path)}" fill="${fill}" fill-rule="evenodd"><title>${escape(entry.label)} · ${countLabel(entry.count)}</title></path>`;
-    }).join('')}</svg><p class="health-chart-note">A cor mais intensa indica maior contagem neste recorte.</p>`;
-}
-
-export function mountHealthDetails(official, geometry, getKey, getTopic, periodStatus) {
-  const dialog = $('healthDetailDialog');
-  const yearPicker = $('healthDetailYear');
+export function mountHealthMap(official, geometry, getKey, getTopic, periodStatus, period) {
+  const map = $('healthMap');
+  const yearPicker = $('healthMapYear');
+  const monthPicker = $('healthMapMonth');
   const overview = $('healthOverview');
   const locality = $('healthOverviewRegion');
-  let detail;
+  let year = '', month = '', region = '';
   const officialYears = () => official?.topics[getKey()];
-  const years = () => official?.years.filter(year => officialYears()?.[year]) ?? [];
+  const years = () => official?.years.filter(value => officialYears()?.[value]) ?? [];
   const source = () => `${getTopic().source} / Ministério da Saúde`;
   const regions = () => getTopic().distributions.macro.rows.filter(row => row.code);
   const monthName = index => MONTHS[index - 1];
 
-  // Preserve os meses sem cobertura quando todas as entradas forem nulas.
-  function count(year, { month, region } = {}) {
-    const record = officialYears()?.[year];
+  function count(value, { month, region } = {}) {
+    const record = officialYears()?.[value];
     if (!record) return null;
     const codes = region ? [region] : Object.keys(record.months);
     return sum(codes.map(code => {
@@ -85,83 +56,97 @@ export function mountHealthDetails(official, geometry, getKey, getTopic, periodS
     }));
   }
 
-  function monthSeries(yearsToUse, region) {
-    return MONTHS.map((label, index) => ({
-      label, count: sum(yearsToUse.map(year => count(year, { month: index + 1, region }))),
-    }));
+  function yearSeries(availableYears, code) {
+    return availableYears.map(value => ({ label: String(value), status: periodStatus[value], count: count(value, { region: code }) }));
   }
 
-  function yearSeries(yearsToUse, month, region) {
-    return yearsToUse.map(year => ({ label: String(year), status: periodStatus[year], count: count(year, { month, region }) }));
-  }
-
-  function render() {
-    const { dimension, row, focusRegion } = detail;
-    const topic = getTopic();
-    const { colors } = topic;
-    dialog.style.setProperty('--detail-accent', colors[4]);
-    const monthly = dimension === 'mes';
-    const annual = dimension === 'ano';
-    const region = dimension === 'macro' ? row.code ?? 'ignorado' : null;
-    const month = monthly ? MONTHS.indexOf(row.label) + 1 : null;
-    const year = annual ? row.year : monthly && yearPicker.value ? Number(yearPicker.value) : null;
-    const availableYears = years();
-    const selectedYears = year ? [year] : availableYears;
-    const spread = selectedYears.length ? `${selectedYears.at(0)}–${selectedYears.at(-1)}` : '';
-    const period = monthly ? `${row.label} · ${year ?? spread}` : annual ? row.label : spread;
-    const dataAvailable = availableYears.length > 0 && dimension !== 'idade';
-    const share = PERCENT.format(row.share ?? row.count / topic.total);
-    const workbookCaption = [monthly ? 'Mesmo mês em 2018–2026' : annual ? 'Ano na planilha' : 'Total de 2018–2026',
-      `${share} do total`].join(' · ');
-    const attested = card('Planilha do GAT 1', countLabel(row.count), workbookCaption);
-    $('healthDetailTitle').textContent = row.label;
-    $('healthDetailTopic').textContent = `${topic.title} · ${LABELS[dimension]}`;
-    $('healthDetailYearField').hidden = !monthly || !dataAvailable;
-    if (!dataAvailable) {
-      const { rows } = topic.distributions[dimension];
-      const heading = dimension === 'idade' ? 'Distribuição por idade materna' : 'Categorias da planilha';
-      $('healthDetailContent').innerHTML = `<div class="health-detail-stats">${attested}</div>
-        <p class="health-detail-note">${dimension === 'idade'
-          ? 'A planilha informa a idade da mãe para todo o período, em faixas. As barras mostram contagens de nascidos vivos com anomalia registrada.'
-          : 'O cruzamento oficial está indisponível. Os valores abaixo vêm do recorte disponível na planilha.'}</p>
-        ${graph(heading, displayBars(rows, colors[3], row.label))}`;
-      return;
+  function renderMap() {
+    const { colors, indicator, distributions, total } = getTopic();
+    const temporal = Boolean(year || month);
+    const intervals = year ? [year] : years();
+    const valueAt = code => sum(intervals.map(value => count(value, { month, region: code })));
+    const areas = regions().map(area => ({ ...area, count: temporal ? valueAt(area.code) : area.count }));
+    const statewide = temporal ? valueAt() : total;
+    const max = Math.max(0, ...areas.map(area => area.count ?? 0));
+    // Use intervalos inteiros iguais para os valores positivos. Zero tem cor própria.
+    const step = Math.max(1, Math.ceil(max / (colors.length - 1)));
+    const bands = Math.max(1, Math.ceil(max / step));
+    const shade = value => value === null ? 'url(#healthMapMissing)' :
+      value === 0 ? colors[0] : colors[Math.ceil((colors.length - 1) * Math.ceil(value / step) / bands)];
+    const periodLabel = month ? `${monthName(month)} · ${year || period}` : year || period;
+    const status = year ? periodStatus[year] : temporal ? 'Inclui 2025 preliminar e 2026 parcial' : '';
+    $('healthMapUnit').textContent = [indicator, periodLabel, status, temporal ? source() : 'Planilha do GAT 1'].filter(Boolean).join(' · ');
+    $('healthMapSummary').textContent = `Goiás · ${countLabel(statewide)}` +
+      (region ? ` | ${areas.find(area => area.code === region).label} · ${countLabel(areas.find(area => area.code === region).count)}` : '');
+    const ignored = temporal ? valueAt('ignorado') : distributions.macro.rows.find(row => !row.code)?.count;
+    const covered = month && !year ? intervals.filter(value => count(value, { month }) !== null).length : 0;
+    $('healthMapNote').textContent = [
+      month && !year ? `Contagem do mesmo mês em ${covered} anos com dados.` : '',
+      ignored > 0 ? `Macrorregião ignorada · ${countLabel(ignored)} no total estadual.` : '',
+      'Selecione uma macrorregião no mapa para acompanhar sua evolução abaixo.',
+    ].filter(Boolean).join(' ');
+    $('healthMapReset').disabled = !temporal && !region;
+    yearPicker.value = year;
+    monthPicker.value = month;
+    const focused = document.activeElement;
+    const focusRegion = (map.contains(focused) || $('healthRegions').contains(focused)) ? focused.dataset.region : '';
+    const focusInMap = map.contains(focused);
+    map.setAttribute('viewBox', `54 9 ${geometry.width - 108} ${geometry.height - 20}`);
+    map.innerHTML = `<defs><pattern id="healthMapMissing" width="8" height="8" patternUnits="userSpaceOnUse"
+      patternTransform="rotate(40)"><rect width="8" height="8" class="health-missing-base"></rect>
+      <path d="M0 0v8" class="health-missing-line"></path></pattern></defs>
+      <path class="health-state" d="${escape(geometry.state)}" fill-rule="evenodd"></path>` + areas.map(area => {
+      const shape = geometry.regions[area.code];
+      const label = `${area.label} · ${countLabel(area.count)}`;
+      const [x, y] = shape.labelPosition;
+      return `<path class="health-region" d="${escape(shape.path)}" fill="${shade(area.count)}" fill-rule="evenodd"
+        role="button" tabindex="0" aria-pressed="${area.code === region}" data-region="${area.code}" aria-label="${escape(label)}">
+        <title>${escape(label)}</title></path><text class="health-map-count" x="${x}" y="${y}" dominant-baseline="central"
+        text-anchor="middle" aria-hidden="true">${area.count === null ? '—' : countLabel(area.count)}</text>`;
+    }).join('');
+    const key = [];
+    if (areas.some(area => area.count === 0)) key.push([colors[0], '0']);
+    for (let start = 1; start <= max; start += step) {
+      const end = Math.min(start + step - 1, max);
+      key.push([shade(start), end === start ? countLabel(start) : `${countLabel(start)}–${countLabel(end)}`]);
     }
-    const officialTotal = sum(selectedYears.map(value => count(value, { month, region })));
-    const focusArea = focusRegion ? regions().find(area => area.code === focusRegion) : null;
-    const provisional = year ? periodStatus[year] : 'Inclui 2025 preliminar e 2026 parcial';
-    const timeCoverage = monthly && !year ? `${selectedYears.filter(value => count(value, { month }) !== null).length} anos com dados no mês` : '';
-    const unavailableMonths = year ? MONTHS.filter((_, index) => count(year, { month: index + 1 }) === null) : [];
-    const coverageNote = unavailableMonths.length ? ` Meses sem dados na extração oficial de ${year}: ${unavailableMonths.join(', ')}.` : '';
-    const series = annual || region ? monthSeries(selectedYears, region) : yearSeries(availableYears, month, focusArea?.code);
-    const timeTitle = annual ? `Meses de ${row.year}` : region ? 'Distribuição pelos meses' :
-      `${row.label} em cada ano${focusArea ? ` · ${focusArea.label}` : ''}`;
-    let supplemental;
-    if (region) {
-      supplemental = graph('Evolução anual da macrorregião', displayBars(yearSeries(availableYears, null, region), colors[3]));
-    } else {
-      const areas = [...regions(), { code: 'ignorado', label: 'Macrorregião ignorada' }]
-        .map(area => ({ ...area, count: sum(selectedYears.map(value => count(value, { month, region: area.code }))) }));
-      const entries = areas.filter(area => area.code !== 'ignorado' || area.count > 0);
-      supplemental = graph('Registros por macrorregião', regionalMap(geometry, entries, colors, period, topic.indicator) +
-        displayBars(entries, colors[3], focusArea?.label));
-    }
-    const focusStat = focusArea ? card(focusArea.label, countLabel(sum(selectedYears.map(value => count(value, { month, region: focusArea.code })))),
-      `${period} · ${source()}`) : '';
-    $('healthDetailContent').innerHTML = `<div class="health-detail-stats${focusArea ? ' with-locality' : ''}">${attested}${card(source(), countLabel(officialTotal),
-      [period, provisional, timeCoverage].filter(Boolean).join(' · '))}${focusStat}</div>
-      <p class="health-detail-note">${escape(topic.indicator)}. A planilha e a consulta oficial têm coberturas próprias.${escape(coverageNote)}</p>
-      <div class="health-detail-grid">${supplemental}${graph(timeTitle, displayBars(series, colors[3], year && monthly ? String(year) : ''))}</div>`;
+    $('healthLegend').innerHTML = key.map(([color, label]) => `<li><i style="--chip:${color}" aria-hidden="true"></i>${label}</li>`).join('') +
+      (areas.some(area => area.count === null) ? '<li><i class="health-missing-swatch" aria-hidden="true"></i>Sem dados</li>' : '');
+    $('healthRegions').innerHTML = areas.map(area => `<button type="button" data-region="${area.code}" aria-pressed="${area.code === region}">
+      <span>${escape(area.label)}</span><strong>${countLabel(area.count)}</strong></button>`).join('');
+    if (focusRegion) (focusInMap ? map : $('healthRegions')).querySelector(`[data-region="${focusRegion}"]`)?.focus({ preventScroll: true });
   }
 
-  function open(dimension, row, initialYear = '', focusRegion = '') {
-    detail = { dimension, row, focusRegion };
-    yearPicker.innerHTML = '<option value="">Todos os anos disponíveis</option>' + years()
-      .map(year => `<option value="${year}">${year}${periodStatus[year] ? ` · ${escape(periodStatus[year])}` : ''}</option>`).join('');
-    yearPicker.value = String(initialYear);
-    render();
-    if (!dialog.open) dialog.showModal();
-    dialog.querySelector('.health-dialog-body').scrollTop = 0;
+  function revealMap() {
+    const heading = $('healthMapTitle');
+    const bounds = heading.getBoundingClientRect();
+    if (bounds.top >= 75 && bounds.bottom <= window.innerHeight) return;
+    heading.focus({ preventScroll: true });
+    $('healthMapPanel').scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+
+  function selectArea(code, scroll = false) {
+    region = code;
+    locality.value = code;
+    renderMap();
+    renderOverview();
+    if (scroll) revealMap();
+  }
+
+  function show(dimension, row) {
+    if (dimension === 'macro' && row.code) {
+      selectArea(row.code, true);
+    } else if (dimension === 'ano' || dimension === 'mes') {
+      if (!years().length) return;
+      if (dimension === 'ano') {
+        year = String(row.year);
+        month = '';
+      } else {
+        month = String(MONTHS.indexOf(row.label) + 1);
+      }
+      renderMap();
+      revealMap();
+    }
   }
 
   function renderOverview() {
@@ -172,8 +157,8 @@ export function mountHealthDetails(official, geometry, getKey, getTopic, periodS
     const { colors } = getTopic();
     const lookup = availableYears.map(year => SHORT.map((_, index) => count(year, { month: index + 1, region })));
     const maximum = Math.max(1, ...lookup.flat());
-    $('healthOverviewSource').textContent = `${source()} · ${getTopic().indicator}. Selecione uma célula para abrir o detalhe.`;
-    $('healthYearTrend').innerHTML = yearTrend(yearSeries(availableYears, null, region), colors[3], getTopic().indicator);
+    $('healthOverviewSource').textContent = `${source()} · ${getTopic().indicator}. Selecione uma célula para atualizar o mapa.`;
+    $('healthYearTrend').innerHTML = yearTrend(yearSeries(availableYears, region), colors[3], getTopic().indicator);
     $('healthHeatmap').innerHTML = `<table><caption class="sr-only">${escape(getTopic().indicator)} por ano e mês</caption>
       <thead><tr><th scope="col">Ano</th>${SHORT.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
       <tbody>${availableYears.map((year, row) => `<tr><th scope="row">${year}${periodStatus[year] ? '<span aria-hidden="true">*</span>' : ''}</th>
@@ -194,19 +179,40 @@ export function mountHealthDetails(official, geometry, getKey, getTopic, periodS
   }
 
   function update() {
-    const previous = locality.value;
+    const availableYears = years();
+    $('healthMapControls').hidden = !availableYears.length;
+    if (year && !availableYears.includes(Number(year))) {
+      year = '';
+      month = '';
+    }
+    yearPicker.innerHTML = '<option value="">Todos os anos</option>' + availableYears
+      .map(value => `<option value="${value}">${value}${periodStatus[value] ? ' *' : ''}</option>`).join('');
     locality.innerHTML = '<option value="">Goiás</option>' +
       regions().map(row => `<option value="${row.code}">${escape(row.label)}</option>`).join('');
-    if (regions().some(row => row.code === previous)) locality.value = previous;
+    locality.value = region;
+    renderMap();
     renderOverview();
   }
 
-  yearPicker.addEventListener('change', render);
-  locality.addEventListener('change', renderOverview);
-  $('healthDetailClose').addEventListener('click', () => dialog.close());
+  monthPicker.innerHTML = '<option value="">Todos os meses</option>' +
+    MONTHS.map((label, index) => `<option value="${index + 1}">${label}</option>`).join('');
+  yearPicker.addEventListener('change', () => { year = yearPicker.value; renderMap(); });
+  monthPicker.addEventListener('change', () => { month = monthPicker.value; renderMap(); });
+  locality.addEventListener('change', () => selectArea(locality.value));
+  $('healthMapReset').addEventListener('click', () => {
+    year = '';
+    month = '';
+    selectArea('');
+    if ($('healthMapReset').disabled) yearPicker.focus({ preventScroll: true });
+  });
   $('healthHeatmap').addEventListener('click', event => {
     const cell = event.target.closest('[data-month]');
-    if (cell) open('mes', getTopic().distributions.mes.rows[Number(cell.dataset.month) - 1], cell.dataset.year, locality.value);
+    if (!cell) return;
+    year = cell.dataset.year;
+    month = cell.dataset.month;
+    renderMap();
+    revealMap();
   });
-  return { open, update };
+  return { show, selectArea, update, temporalAvailable: () => Boolean(years().length),
+    toggleArea: code => selectArea(code === region ? '' : code) };
 }

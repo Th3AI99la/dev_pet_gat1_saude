@@ -22,9 +22,9 @@ Na seção **Planilha completa**, use o seletor de abas, a busca e a paginação
 
 ## Saúde em Goiás
 
-O painel de saúde usa a cópia local XLS-004, com as três abas da planilha compartilhada. Os botões **Ano**, **Mês**, **Macrorregião** e, para anomalias, **Idade da mãe** exibem as distribuições da planilha. Ao clicar em uma barra ou área do mapa, abre-se uma janela de detalhe e a tabela fica no recorte em exibição. O CSV usa a tabela da planilha, com as referências às células.
+O painel de saúde usa a cópia local XLS-004, com as três abas da planilha compartilhada. Os botões **Ano**, **Mês**, **Macrorregião** e, para anomalias, **Idade da mãe** exibem as distribuições da planilha. As barras de ano, mês e macrorregião atualizam o próprio mapa. A tabela fica no recorte em exibição e o CSV usa os dados da planilha com as referências às células.
 
-Os mapas de detalhe, a série anual e o calendário mensal usam contagens recalculadas a partir dos arquivos oficiais do SIM e do SINASC. Ao abrir um mês, escolha um ano para ver a contagem daquele mês por macrorregião. Os valores da planilha e do Portal aparecem com suas próprias fontes. A evolução anual distingue 2025 preliminar e 2026 parcial. [Indicadores, critérios e cartografia](fontes/SAUDE.md)
+O mapa usa contagens recalculadas a partir dos arquivos oficiais do SIM e do SINASC quando há um ano ou mês selecionado. A fonte e o período aparecem acima do mapa. Selecione uma macrorregião para acompanhar sua série anual e seu calendário. A idade materna usa as contagens gerais da planilha. A evolução anual distingue 2025 preliminar e 2026 parcial. [Indicadores, critérios e cartografia](fontes/SAUDE.md)
 
 Para regenerar os JSON e as quatro imagens de apresentação a partir do XLSX local:
 
