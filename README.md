@@ -1,4 +1,8 @@
-# Clima em Goiás
+# Clima e Saúde em Goiás
+
+O painel do PET-Saúde Clima, GAT 1, abre com a escolha entre **Clima em Goiás** e **Saúde em Goiás**. Os dois painéis têm endereços próprios e compartilham a preferência de tema claro ou escuro. [Clima em Goiás](https://th3ai99la.github.io/dev_pet_gat1_saude/clima.html) · [Saúde em Goiás](https://th3ai99la.github.io/dev_pet_gat1_saude/saude.html)
+
+## Clima em Goiás
 
 Painel local do PET-Saúde Clima, GAT 1. O recorte vai de janeiro de 2017 a dezembro de 2026, com cobertura parcial em 2026. O menu lateral leva ao mapa, aos gráficos, à recorrência e à planilha completa. Os seis botões acima do mapa trocam o indicador e atualizam a explicação da legenda. A linha do tempo, os gráficos, a recorrência e os avisos estaduais têm períodos independentes. Ao trocar o recorte municipal, o mapa e o gráfico anual procuram o mês com valor mais próximo dentro do ano escolhido em cada seção. O tema é salvo no navegador.
 
@@ -6,7 +10,7 @@ Na linha do tempo, escolha um ano e clique em um mês com dados. **Reproduzir** 
 
 O mapa abre com **Estado de Goiás** no seletor e destaque no contorno estadual. Selecione um município no mapa, no seletor ou na lista do mês para aproximar seu limite. O botão **Estado inteiro** restaura o enquadramento geral e preserva o período de cada seção. Para chuva, umidade, queimadas e eventos, a visão geral indica a cobertura dos municípios da planilha. Os gráficos e a recorrência usam o último município selecionado, indicado em suas respectivas seções. As hachuras identificam lacunas e o Monitor de Secas usa a escala estadual. As transições respeitam a preferência de movimento reduzido do navegador.
 
-O mapa usa uma base cartográfica neutra. A legenda distingue valores, lacunas hachuradas e municípios fora do levantamento. Chuva, umidade média e baixa umidade mantêm faixas fixas entre meses, declaradas em `site/assets/classes-mapa.json`. **Baixa umidade** conta os dias com umidade relativa média diária abaixo de 40% nos meses com contagem explícita e umidade validada na planilha. Os marcadores mostram o valor ou a indicação **Sem dados**. Em telas estreitas, o mapa prioriza o rótulo do município selecionado; os indicadores ficam em duas linhas antes do mapa.
+O mapa usa uma base cartográfica neutra com preenchimento por indicador. A legenda distingue valores, lacunas hachuradas e municípios fora do levantamento. Chuva, umidade média e baixa umidade mantêm faixas fixas entre meses, declaradas em `site/assets/classes-mapa.json`. **Baixa umidade** conta os dias com umidade relativa média diária abaixo de 40% nos meses com contagem explícita e umidade validada na planilha. Os nomes e valores aparecem junto aos limites municipais. Em telas estreitas, o mapa prioriza o rótulo do município selecionado.
 
 O link **Histórico climático** abre a evolução anual de temperatura média e precipitação acumulada de 1901 a 2024. Clique em uma barra do gráfico ou use as setas para escolher o ano. O gráfico mostra o desvio de cada ano ante a média 1991–2020 e compara os períodos 1961–1990 e 1991–2020. As estimativas estaduais usam a grade CRU TS 4.09. Em **Sinais e avisos**, as setas mudam o ano e os botões dos meses abrem os boletins da planilha. A seção destaca avanço ou agravamento, inclusive quando acompanhado de recuo em outras áreas. Os links do CIMEHGO e do INMET levam às publicações vigentes. [Procedimento de cálculo e fontes](fontes/README.md#série-climática-estadual)
 
@@ -15,6 +19,21 @@ Os gráficos oferecem linha, colunas, faixas mensais e pizza. O botão **Ver sé
 **Origem conferida em 25/11/2026.** O XLSX recebido, a exportação atual do Google Sheets e o JSON do painel coincidiram nas nove abas, nos valores tipados das 12.504 células preenchidas e na nota de Posse A2. O endereço com `gid=1626095015` abre a aba de recorrência de Goiânia, com 52 células preenchidas. [Conferência registrada](fontes/verificacao-integral.json) · [Aba de Goiânia](https://docs.google.com/spreadsheets/d/1BZH6Bnt79nS3wh1PDnRto2QGe8bb5wJNgu5nefpjFF0/edit?gid=1626095015#gid=1626095015)
 
 Na seção **Planilha completa**, use o seletor de abas, a busca e a paginação para consultar os valores originais. O botão **Abrir linha na planilha** leva da visualização à linha que a originou. O JSON integral inclui as notas e as coordenadas originais das células. Células vazias são representadas por um traço na interface. A cópia local é a versão usada pelo site, com atualização manual.
+
+## Saúde em Goiás
+
+O painel de saúde usa a cópia local XLS-004, com as três abas da planilha compartilhada. Cada botão de tema atualiza o mapa das cinco macrorregiões e a tabela. Os botões **Ano**, **Mês**, **Macrorregião** e, para anomalias, **Idade da mãe** exibem distribuições agregadas independentes. O CSV baixa a distribuição em exibição, incluindo as referências às células. O período vai de 2018 a 2026, com 2025 preliminar e 2026 parcial. [Indicadores, critérios e cartografia](fontes/SAUDE.md)
+
+Para regenerar os JSON e as quatro imagens de apresentação a partir do XLSX local:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pip install shapely matplotlib
+python scripts/preparar_saude.py
+python scripts/gerar_figuras_saude.py --saida 'tmp\figuras-saude'
+```
+
+As imagens para os slides ficam em `06_Entregas/Apresentacoes/`, no acervo local. O site usa os JSON agregados.
 
 ## Executar no Visual Studio
 

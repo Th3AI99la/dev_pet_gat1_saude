@@ -41,9 +41,6 @@ export function mountMap(geometry, cities, selectCity) {
       <g transform="translate(${x} ${y})"><g class="marker-symbols">
         <circle class="hit" r="16"></circle>
         <line x2="${dx}" y2="${dy - 3}"></line>
-        <rect class="pin-ring" x="-9" y="-8" width="18" height="16" rx="5"></rect>
-        <rect class="pin" x="-5.5" y="-4.5" width="11" height="9" rx="2"></rect>
-        <path class="missing-symbol" d="M-2.5 0h5"></path>
         <text x="${dx}" y="${dy}" text-anchor="${anchor}" dominant-baseline="middle">${escape(cities[id].name)}</text>
         <text class="marker-reading" x="${dx}" y="${dy + 14}" text-anchor="${anchor}" dominant-baseline="middle" aria-hidden="true"></text>
       </g></g>
@@ -97,7 +94,7 @@ export function mountMap(geometry, cities, selectCity) {
     return [camera[0] + (clientX - rect.left - left) / scale, camera[1] + (clientY - rect.top - top) / scale];
   }
 
-  // Rótulos, pinos e hachura mantêm o tamanho em pixels em qualquer tela e zoom.
+  // Rótulos, áreas de toque e hachura mantêm o tamanho em pixels ao ampliar.
   function syncScale() {
     const scale = pixelScale();
     const inverse = 1 / scale;
@@ -464,7 +461,6 @@ export function mountMap(geometry, cities, selectCity) {
       else node.removeAttribute('aria-hidden');
       node.classList.toggle('map-marker-missing', !available);
       node.style.setProperty('--city-fill', fill);
-      node.style.setProperty('--marker-tone', tone);
       node.querySelector('.marker-reading').textContent = !available ? 'Sem dados' : measured ? display(entry.value) : 'Registro';
       node.querySelector('title').textContent = `${cities[entry.id].name} · ${display(entry.value)}`;
       node.setAttribute('aria-label', `${cities[entry.id].name} · ${display(entry.value)}${available ? '. Selecionar município.' : ''}`);

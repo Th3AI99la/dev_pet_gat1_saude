@@ -2,7 +2,7 @@
 @import "./experiencia.css";
 @import "./estacao.css";
 @import "./clima.css";
-@source "../site/index.html";
+@source "../site/*.html";
 @source "../site/js";
 
 :root {
