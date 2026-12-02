@@ -16,7 +16,7 @@ O detalhe e os gráficos de evolução foram calculados em 02/12/2026 a partir d
 
 Na extração analisada, o SIM tem registros gerais em Goiás até agosto de 2025 e de 2026. O SINASC tem os 12 meses de 2025 e registros até agosto em 2026. Um mês sem registros gerais no arquivo fica como lacuna. Zero indica mês com cobertura no arquivo e nenhum registro com aquele critério, naquela área. O calendário muda de escala entre localidades. Para cada série, os segmentos até 2024 aparecem com linha contínua. Os segmentos que chegam a 2025 e 2026, preliminar e parcial, aparecem tracejados. Comparações de totais anuais devem considerar a cobertura disponível.
 
-As tabelas da planilha e as contagens do Portal permanecem identificadas por fonte. Na conferência anual, houve três divergências. Para D57 em 2024, a planilha registrava 31 e a extração do Portal trouxe 30. Em 2025, a planilha registrava 16 para D57 e 6 para E84, enquanto a extração do Portal até agosto trouxe 12 e 2. As demais 24 comparações anuais coincidiram. A planilha e o Portal são consultas distintas, com cobertura e versões próprias.
+As tabelas da planilha e as contagens do Portal permanecem identificadas por fonte. O mapa e as barras de ano, mês e macrorregião compartilham a série oficial. A tabela, o CSV e a distribuição de idade materna usam a planilha. Na conferência anual, houve três divergências. Para D57 em 2024, a planilha registrava 31 e a extração do Portal trouxe 30. Em 2025, a planilha registrava 16 para D57 e 6 para E84, enquanto a extração do Portal até agosto trouxe 12 e 2. As demais 24 comparações anuais coincidiram.
 
 ## Referências de visualização
 
