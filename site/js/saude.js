@@ -16,13 +16,33 @@ const topicNotes = {
   fibrose: 'Os números se referem aos óbitos da categoria E84. O levantamento não informa diagnósticos ou pessoas que vivem com a condição.',
   anomalias: 'O indicador reúne nascidos vivos com anomalia registrada por residência da mãe. A planilha apresenta as anomalias em conjunto.',
 };
-const selected = { topic: 'falciforme', dimension: 'ano', region: null };
+const selected = { topic: 'falciforme', dimension: 'ano', order: 'natural', measure: 'count',
+  periodStatus: 'all', categories: new Set() };
 let data, geometry;
 
 const topic = () => data.topics[selected.topic];
 const distribution = () => topic().distributions[selected.dimension];
 const status = row => data.periodStatus[row.year] ?? '';
 const regionRows = () => topic().distributions.macro.rows.filter(row => row.code);
+
+function visibleRows() {
+  const { rows } = distribution();
+  const filter = selected.dimension === 'ano' ? selected.periodStatus : 'all';
+  const result = rows.filter(row => filter === 'all' || Boolean(status(row)) === (filter === 'provisional'));
+  if (selected.order !== 'natural') {
+    const direction = selected.order === 'descending' ? -1 : 1;
+    result.sort((a, b) => direction * (a.count - b.count));
+  }
+  return result;
+}
+
+function tableView(rows) {
+  const { total, totalCell, rows: full } = distribution();
+  const visible = selected.categories.size ? rows.filter(row => selected.categories.has(row.cells)) : rows;
+  if (visible.length === full.length) return { rows: visible, total, subtotal: total, totalCell, filtered: false };
+  const subtotal = visible.reduce((sum, row) => sum + row.count, 0);
+  return { rows: visible, total, subtotal, totalCell: '', filtered: true };
+}
 
 function renderMap() {
   const { colors, mapStep, indicator } = topic();
@@ -42,28 +62,47 @@ function renderMap() {
   }).join('');
   $('healthRegions').innerHTML = regions.map(row => `<button type="button" data-region="${row.code}" aria-pressed="false">
     <i style="--chip:${regionColor(row.count)}" aria-hidden="true"></i><span>${escape(row.label)}</span><strong>${format(row.count)}</strong></button>`).join('');
-  updateRegion();
 }
 
 function updateRegion() {
-  const row = regionRows().find(entry => entry.code === selected.region);
+  const active = selected.dimension === 'macro' ? regionRows().filter(row => selected.categories.has(row.cells)) : [];
   for (const element of document.querySelectorAll('[data-region]')) {
-    element.setAttribute('aria-pressed', String(element.dataset.region === selected.region));
+    element.setAttribute('aria-pressed', String(active.some(row => row.code === element.dataset.region)));
   }
-  $('healthMapDetail').textContent = row
-    ? `${row.label} · ${format(row.count)} registros · ${share(row, topic().total)} do total estadual.`
-    : 'Selecione uma macrorregião para ver sua participação no total estadual.';
+  const [row] = active;
+  $('healthMapDetail').textContent = !row ? 'Selecione uma macrorregião para abrir seu recorte na distribuição.'
+    : active.length === 1 ? `${row.label} · ${format(row.count)} registros · ${share(row, topic().total)} do total estadual.`
+      : `${active.length} macrorregiões selecionadas · ${format(active.reduce((sum, region) => sum + region.count, 0))} registros.`;
+}
+
+function toggleCategory(key) {
+  if (selected.categories.has(key)) selected.categories.delete(key);
+  else selected.categories.add(key);
+}
+
+function changeDimension(key) {
+  if (selected.dimension === key) return;
+  selected.dimension = key;
+  selected.categories.clear();
 }
 
 function selectRegion(code) {
-  selected.region = selected.region === code ? null : code;
-  updateRegion();
+  const row = regionRows().find(entry => entry.code === code);
+  if (!row) return;
+  const wasRegional = selected.dimension === 'macro';
+  changeDimension('macro');
+  toggleCategory(row.cells);
+  if (wasRegional) renderSelection();
+  else renderDistribution();
 }
 
 function renderDistribution() {
-  const { rows, total, totalCell } = distribution();
+  const { rows: full, total } = distribution();
+  const rows = visibleRows();
   const [title, note] = dimensions[selected.dimension];
-  const max = Math.max(1, ...rows.map(row => row.count));
+  const max = Math.max(1, ...full.map(row => row.count));
+  const percent = selected.measure === 'percent';
+  $('healthStatusFilter').hidden = selected.dimension !== 'ano';
   $('healthChartNote').textContent = note;
   $('healthCaption').textContent = `${topic().title} por ${title.toLowerCase()} · ${data.period}`;
   for (const button of $('healthDimensions').querySelectorAll('button')) {
@@ -71,13 +110,28 @@ function renderDistribution() {
   }
   $('healthBars').innerHTML = `<ol aria-label="${escape(title)}">${rows.map(row => {
     const datumStatus = status(row);
-    return `<li class="health-bar${datumStatus ? ' provisional' : ''}">
+    const fraction = percent ? row.share ?? row.count / total : row.count / max;
+    return `<li><button type="button" data-health-category="${escape(row.cells)}" class="health-bar${datumStatus ? ' provisional' : ''}" aria-pressed="false">
       <span>${escape(row.label)}${datumStatus ? `<small>${escape(datumStatus)}</small>` : ''}</span>
-      <i aria-hidden="true" style="--bar-width:${row.count / max * 100}%"></i><strong>${format(row.count)}</strong></li>`;
+      <i aria-hidden="true" style="--bar-width:${fraction * 100}%"></i><strong>${percent ? share(row, total) : format(row.count)}</strong></button></li>`;
   }).join('')}</ol>`;
-  $('healthRows').innerHTML = rows.map(row => `<tr><th scope="row">${escape(row.label)}${status(row) ? `<small>${escape(status(row))}</small>` : ''}</th>
+  renderSelection(rows);
+}
+
+function renderSelection(rows = visibleRows()) {
+  const view = tableView(rows);
+  const { total, subtotal, totalCell, filtered } = view;
+  for (const button of $('healthBars').querySelectorAll('[data-health-category]')) {
+    button.setAttribute('aria-pressed', String(selected.categories.has(button.dataset.healthCategory)));
+  }
+  $('healthClear').hidden = selected.categories.size === 0;
+  $('healthSelection').textContent = filtered
+    ? `${view.rows.length} de ${distribution().rows.length} categorias na tabela · ${format(subtotal)} registros · ${PERCENT.format(subtotal / total)} do total`
+    : `${view.rows.length} categorias · ${format(total)} registros no total`;
+  $('healthRows').innerHTML = view.rows.map(row => `<tr><th scope="row">${escape(row.label)}${status(row) ? `<small>${escape(status(row))}</small>` : ''}</th>
     <td>${format(row.count)}</td><td>${share(row, total)}</td><td>${escape(row.cells)}</td></tr>`).join('');
-  $('healthTotalRow').innerHTML = `<tr><th scope="row">Total</th><td>${format(total)}</td><td>100%</td><td>${escape(totalCell)}</td></tr>`;
+  $('healthTotalRow').innerHTML = `<tr><th scope="row">${filtered ? 'Subtotal exibido' : 'Total'}</th><td>${format(subtotal)}</td><td>${PERCENT.format(subtotal / total)}</td><td>${escape(totalCell)}</td></tr>`;
+  updateRegion();
 }
 
 function renderTopic() {
@@ -97,17 +151,17 @@ function renderTopic() {
 }
 
 function download() {
-  const { rows, total, totalCell } = distribution();
+  const { rows, total, subtotal, totalCell, filtered } = tableView(visibleRows());
   const current = topic();
   const labels = ['Condição', 'Recorte', 'Categoria', 'Registros', 'Participação', 'Situação', 'Aba', 'Células'];
   const base = [current.title, dimensions[selected.dimension][0]];
   const allRows = rows.map(row => [...base, row.label, row.count, share(row, total), status(row), current.sheet.trim(), row.cells]);
-  allRows.push([...base, 'Total', total, '100%', '', current.sheet.trim(), totalCell]);
+  allRows.push([...base, filtered ? 'Subtotal exibido' : 'Total', subtotal, PERCENT.format(subtotal / total), '', current.sheet.trim(), totalCell]);
   const csv = '﻿' + [labels, ...allRows].map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(';')).join('\r\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `gat1-${selected.topic}-${selected.dimension}.csv`;
+  link.download = `gat1-${selected.topic}-${selected.dimension}${filtered ? '-filtrado' : ''}.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -129,17 +183,38 @@ async function start() {
     const button = event.target.closest('[data-topic]');
     if (button && selected.topic !== button.dataset.topic) {
       selected.topic = button.dataset.topic;
-      selected.region = null;
+      selected.categories.clear();
       if (!topic().distributions[selected.dimension]) selected.dimension = 'ano';
       renderTopic();
     }
   });
   $('healthDimensions').addEventListener('click', event => {
     const button = event.target.closest('[data-dimension]');
-    if (button) {
-      selected.dimension = button.dataset.dimension;
+    if (button && button.dataset.dimension !== selected.dimension) {
+      changeDimension(button.dataset.dimension);
       renderDistribution();
     }
+  });
+  for (const [id, property] of [['healthOrder', 'order'], ['healthMeasure', 'measure'], ['healthPeriodStatus', 'periodStatus']]) {
+    $(id).addEventListener('change', event => {
+      selected[property] = event.target.value;
+      if (property === 'periodStatus') {
+        const keys = new Set(visibleRows().map(row => row.cells));
+        for (const key of selected.categories) if (!keys.has(key)) selected.categories.delete(key);
+      }
+      renderDistribution();
+    });
+  }
+  $('healthBars').addEventListener('click', event => {
+    const button = event.target.closest('[data-health-category]');
+    if (!button) return;
+    toggleCategory(button.dataset.healthCategory);
+    renderSelection();
+  });
+  $('healthClear').addEventListener('click', () => {
+    selected.categories.clear();
+    renderSelection();
+    $('healthBars').querySelector('[data-health-category]')?.focus({ preventScroll: true });
   });
   for (const id of ['healthMap', 'healthRegions']) {
     $(id).addEventListener('click', event => {
