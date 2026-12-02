@@ -122,7 +122,7 @@ html #mapStage #map .map-region-match.map-marker-missing .municipal-fill { strok
 
 /* Telas estreitas: só o município selecionado ou sob o dedo mostra o nome */
 html #mapStage #map.map-labels-minimal .marker:not([aria-pressed="true"], .map-reference, .map-region-match, :hover, :focus-visible) :is(text, line),
-html #mapStage #map .map-region-context:not(:hover, :focus-visible) :is(text, line) { display: none; }
+html #mapStage #map.map-region-only :is(.map-base, .map-mesh, .state-selection-outline, .map-region-context) { display: none; }
 
 /* ---------- Informações sobre o mapa ---------- */
 html #mapStage .map-topline {

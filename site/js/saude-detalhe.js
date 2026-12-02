@@ -78,17 +78,21 @@ export function mountHealthMap(official, geometry, getKey, getTopic, periodStatu
     $('healthMapNote').textContent = [
       month && !year ? `Contagem do mesmo mês em ${covered} anos com dados.` : '',
       ignored > 0 ? `Macrorregião ignorada · ${countLabel(ignored)} no total estadual.` : '',
-      'Selecione uma macrorregião no mapa para acompanhar sua evolução abaixo.',
+      region ? 'Clique novamente na macrorregião para ver todas.' :
+        'Selecione uma macrorregião no mapa para acompanhar sua evolução abaixo.',
     ].filter(Boolean).join(' ');
     $('healthMapReset').hidden = !year && !month && !region;
     const focused = document.activeElement;
     const focusRegion = (map.contains(focused) || $('healthRegions').contains(focused)) ? focused.dataset.region : '';
     const focusInMap = map.contains(focused);
-    map.setAttribute('viewBox', `54 9 ${geometry.width - 108} ${geometry.height - 20}`);
+    const mapWidth = geometry.width - 108;
+    const mapHeight = geometry.height - 20;
+    map.setAttribute('viewBox', `54 9 ${mapWidth} ${mapHeight}`);
+    const visible = region ? areas.filter(area => area.code === region) : areas;
+    const stateOutline = region ? '' : `<path class="health-state" d="${escape(geometry.state)}" fill-rule="evenodd"></path>`;
     map.innerHTML = `<defs><pattern id="healthMapMissing" width="8" height="8" patternUnits="userSpaceOnUse"
       patternTransform="rotate(40)"><rect width="8" height="8" class="health-missing-base"></rect>
-      <path d="M0 0v8" class="health-missing-line"></path></pattern></defs>
-      <path class="health-state" d="${escape(geometry.state)}" fill-rule="evenodd"></path>` + areas.map(area => {
+      <path d="M0 0v8" class="health-missing-line"></path></pattern></defs>${stateOutline}` + visible.map(area => {
       const shape = geometry.regions[area.code];
       const label = `${area.label} · ${countLabel(area.count)}`;
       const [x, y] = shape.labelPosition;
@@ -97,6 +101,15 @@ export function mountHealthMap(official, geometry, getKey, getTopic, periodStatu
         <title>${escape(label)}</title></path><text class="health-map-count" x="${x}" y="${y}" dominant-baseline="central"
         text-anchor="middle" aria-hidden="true">${area.count === null ? '—' : countLabel(area.count)}</text>`;
     }).join('');
+    let scale = 1;
+    if (region) {
+      const box = map.querySelector('.health-region').getBBox();
+      scale = 1.28 * Math.max(box.width / mapWidth, box.height / mapHeight);
+      const width = mapWidth * scale;
+      const height = mapHeight * scale;
+      map.setAttribute('viewBox', [box.x + (box.width - width) / 2, box.y + (box.height - height) / 2, width, height].join(' '));
+    }
+    map.style.setProperty('--health-map-scale', scale);
     const key = [];
     if (areas.some(area => area.count === 0)) key.push([colors[0], '0']);
     for (let start = 1; start <= max; start += step) {
@@ -128,7 +141,7 @@ export function mountHealthMap(official, geometry, getKey, getTopic, periodStatu
 
   function show(dimension, row) {
     if (dimension === 'macro' && row.code) {
-      selectArea(row.code, true);
+      selectArea(row.code === region ? '' : row.code, true);
     } else if (dimension === 'ano' || dimension === 'mes') {
       if (!years().length) return;
       if (dimension === 'ano') {
