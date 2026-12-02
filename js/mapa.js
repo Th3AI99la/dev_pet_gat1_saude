@@ -29,7 +29,7 @@ function swatch(label, color, pattern = '') {
   return `<li><i class="${pattern}"${color ? ` style="--swatch:${color}"` : ''} aria-hidden="true"></i><span>${escape(label)}</span></li>`;
 }
 
-export function mountMap(geometry, cities, selectCity) {
+export function mountMap(geometry, cities, selectCity, selectRegion) {
   const svg = $('map');
   const stage = $('mapStage');
   const overview = [0, 0, geometry.width, geometry.height];
@@ -62,6 +62,14 @@ export function mountMap(geometry, cities, selectCity) {
   const hatch = $('mapGap');
   const preview = $('mapPreview');
   const stamp = $('mapDate');
+  const regionList = $('mapRegions');
+  const regions = [...new Set(Object.values(cities).map(city => city.region))];
+  regionList.innerHTML = ['', ...regions].map(region =>
+    `<button type="button" data-climate-region="${escape(region)}" aria-controls="map mapRanking" aria-pressed="false">${escape(region || 'Todas')}</button>`).join('');
+  regionList.addEventListener('click', event => {
+    const button = event.target.closest('[data-climate-region]');
+    if (button) selectRegion(button.dataset.climateRegion);
+  });
   const zoomIn = $('mapZoomIn');
   const zoomOut = $('mapZoomOut');
   const reset = $('mapResetView');
@@ -215,18 +223,19 @@ export function mountMap(geometry, cities, selectCity) {
   /* ---------- Leitura em destaque (canto do mapa) ---------- */
 
   function showPreview() {
-    const { statewide, city, mapFocus, entries, selected, display } = lastReading;
+    if (!lastReading) return;
+    const { statewide, city, mapFocus, region, entries, regionalEntries, selected, display } = lastReading;
     const inspected = hovered || focused || mapFocus;
     const id = inspected || city;
     const entry = statewide ? selected : entries.find(item => item.id === id);
     const showState = !statewide && !inspected;
-    const place = statewide || showState ? 'Estado de Goiás' : cities[id].name;
+    const place = statewide ? 'Estado de Goiás' : showState ? (region ? `Região ${region}` : 'Estado de Goiás') : cities[id].name;
     const context = statewide ? 'Monitor de Secas' : showState ? 'Municípios da planilha' : `Região ${cities[id].region}`;
     const invite = statewide || showState ? '' : entry.value === null
       ? '<small>Sem dados neste mês</small>'
       : hovered && hovered !== mapFocus ? '<small>Clique para ampliar</small>' : '';
-    const present = entries.filter(item => item.value !== null).length;
-    const label = showState ? (present ? `${present} de ${entries.length} com dados` : 'Sem dados') : display(entry.value);
+    const present = regionalEntries.filter(item => item.value !== null).length;
+    const label = showState ? (present ? `${present} de ${regionalEntries.length} com dados` : 'Sem dados') : display(entry.value);
     preview.innerHTML = `<div><strong>${escape(place)}</strong><span>${escape(context)}</span>${invite}</div>
       <p>${escape(label)}</p>`;
   }
@@ -369,31 +378,41 @@ export function mountMap(geometry, cities, selectCity) {
   /* ---------- Desenho ---------- */
 
   let legendMetric;
-  return function draw({ scope, city, mapFocus, entries, selected, maximum, tone, display, categories, numeric, date, metric, classes }) {
+  return function draw({ scope, city, mapFocus, region, entries, selected, maximum, tone, display, categories, numeric, date, metric, classes }) {
     const statewide = scope === 'state';
     const entersStatewide = statewide && !lastReading?.statewide;
+    const regionChanged = region !== lastReading?.region;
+    const regionalEntries = region ? entries.filter(entry => cities[entry.id].region === region) : entries;
     const key = `${date}/${metric}/${city}`;
     const changed = key !== effectKey;
     const animate = changed && !reducedMotion.matches;
     effectKey = key;
-    lastReading = { statewide, city, mapFocus, entries, selected, display };
+    lastReading = { statewide, city, mapFocus, region, entries, regionalEntries, selected, display };
+    $('mapRegionControls').hidden = statewide;
+    for (const button of regionList.children) {
+      button.setAttribute('aria-pressed', String(button.dataset.climateRegion === region));
+    }
     svg.classList.toggle('map-state-only', statewide);
     svg.classList.toggle('map-zoomed', Boolean(mapFocus));
-    svg.classList.toggle('map-state-selected', !mapFocus);
-    reset.setAttribute('aria-pressed', String(!mapFocus));
+    svg.classList.toggle('map-state-selected', !mapFocus && !region);
+    reset.setAttribute('aria-pressed', String(!mapFocus && !region));
     svg.querySelector('.municipal-group').classList.toggle('map-group-hidden', statewide);
     $('mapComparison').hidden = statewide;
-    $('map-title').textContent = statewide ? 'Goiás · escala estadual' : mapFocus ? cities[mapFocus].name : 'Mapa de Goiás';
-    $('mapSvgTitle').textContent = mapFocus ? `${cities[mapFocus].name} e arredores` : 'Mapa de Goiás';
+    $('map-title').textContent = statewide ? 'Goiás · escala estadual' : mapFocus ? cities[mapFocus].name : region ? `Região ${region}` : 'Mapa de Goiás';
+    $('mapSvgTitle').textContent = mapFocus ? `${cities[mapFocus].name} e arredores` : region ? `Municípios da região ${region} em Goiás` : 'Mapa de Goiás';
     if (entersStatewide) {
       cameraCity = null;
       flyTo(overview, true);
+    } else if (regionChanged && !mapFocus) {
+      cameraCity = null;
+      flyTo(overview);
+      $('mapViewStatus').textContent = region ? `Região ${region} destacada no mapa.` : 'Todas as regiões do levantamento no mapa.';
     } else {
       moveCamera(mapFocus);
     }
     $('mapMetric').textContent = metric;
     stamp.textContent = date;
-    $('mapScope').textContent = statewide ? 'Classificação estadual' : `${entries.filter(entry => entry.value !== null).length} de ${entries.length} municípios com registro`;
+    $('mapScope').textContent = statewide ? 'Classificação estadual' : `${regionalEntries.filter(entry => entry.value !== null).length} de ${regionalEntries.length} municípios com registro`;
     showPreview();
     if (changed) stamp.getAnimations().forEach(animation => animation.cancel());
     if (animate) {
@@ -422,7 +441,7 @@ export function mountMap(geometry, cities, selectCity) {
       $('mapLegendNote').textContent = legendDescriptions[metric];
       const terms = statewide
         ? [['Sem dados', 'Mês sem boletim estadual utilizável na planilha.'], ['Avanço e recuo', 'Áreas com agravamento e áreas com atenuação no mesmo boletim.']]
-        : [['Sem dados', 'Município estudado sem valor utilizável no mês.'], ['Fora do levantamento', 'Município que não integra a amostra de sete cidades.']];
+        : [['Sem dados', 'Município estudado sem valor utilizável no mês.'], ['Fora do levantamento', 'Município que não integra a amostra de sete cidades.'], ['Regiões', 'Os nomes identificam os grupos de municípios da planilha.']];
       if (hasNumeric && !statewide) terms.unshift(['Zero', 'Valor registrado na planilha.']);
       $('mapLegendTerms').innerHTML = terms.map(([label, meaning]) =>
         `<div><dt>${escape(label)}</dt><dd>${escape(meaning)}</dd></div>`).join('');
@@ -433,7 +452,8 @@ export function mountMap(geometry, cities, selectCity) {
     }
 
     const focus = document.activeElement?.dataset?.rankCity;
-    const ranking = [...entries].sort((a, b) => {
+    $('mapCompareTitle').textContent = region ? `Municípios no mês · ${region}` : 'Municípios no mês';
+    const ranking = [...regionalEntries].sort((a, b) => {
       if (isNumber(a.value) && isNumber(b.value)) return b.value - a.value;
       return Number(a.value === null) - Number(b.value === null);
     });
@@ -460,10 +480,14 @@ export function mountMap(geometry, cities, selectCity) {
       if (outsideFocus) node.setAttribute('aria-hidden', 'true');
       else node.removeAttribute('aria-hidden');
       node.classList.toggle('map-marker-missing', !available);
+      node.classList.toggle('map-region-match', Boolean(region && cities[entry.id].region === region));
+      node.classList.toggle('map-region-context', Boolean(region && cities[entry.id].region !== region));
       node.style.setProperty('--city-fill', fill);
-      node.querySelector('.marker-reading').textContent = !available ? 'Sem dados' : measured ? display(entry.value) : 'Registro';
-      node.querySelector('title').textContent = `${cities[entry.id].name} · ${display(entry.value)}`;
-      node.setAttribute('aria-label', `${cities[entry.id].name} · ${display(entry.value)}${available ? '. Selecionar município.' : ''}`);
+      const reading = !available ? 'Sem dados' : measured ? display(entry.value) : 'Registro';
+      node.querySelector('.marker-reading').textContent = `${cities[entry.id].region} · ${reading}`;
+      const summary = `${cities[entry.id].name} · Região ${cities[entry.id].region} · ${display(entry.value)}`;
+      node.querySelector('title').textContent = summary;
+      node.setAttribute('aria-label', `${summary}${available ? '. Selecionar município.' : ''}`);
     }
   };
 }

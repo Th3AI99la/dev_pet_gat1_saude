@@ -36,12 +36,27 @@
           <svg id="healthMap" class="health-map" aria-labelledby="healthMapTitle"></svg>
           <ul id="healthLegend" class="health-legend" aria-label="Faixas de contagem"></ul>
           <div id="healthRegions" class="health-regions" aria-label="Selecionar macrorregião"></div>
-          <p id="healthMapDetail" class="health-map-detail" aria-live="polite">Selecione uma macrorregião para ver sua participação no total estadual.</p>
+          <p id="healthMapDetail" class="health-map-detail" aria-live="polite">Selecione uma macrorregião para abrir seu recorte na distribuição.</p>
         </section>
         <section class="panel health-panel" aria-labelledby="healthChartTitle">
-          <div class="health-panel-head"><h2 id="healthChartTitle">Distribuição dos registros</h2><p>Escolha um recorte da planilha.</p></div>
+          <div class="health-panel-head"><h2 id="healthChartTitle">Distribuição dos registros</h2><p>Clique nas barras para selecionar categorias e filtrar a tabela.</p></div>
           <div id="healthDimensions" class="health-dimensions" aria-label="Recortes dos dados"></div>
+          <div class="health-filters" role="group" aria-label="Filtros da distribuição">
+            <label>Ordenar<select id="healthOrder">
+              <option value="natural">Ordem do recorte</option><option value="descending">Maior contagem</option><option value="ascending">Menor contagem</option>
+            </select></label>
+            <label>Exibir<select id="healthMeasure">
+              <option value="count">Contagem</option><option value="percent">% do total</option>
+            </select></label>
+            <label id="healthStatusFilter">Situação dos dados<select id="healthPeriodStatus">
+              <option value="all">Todos os anos</option><option value="final">Dados finais</option><option value="provisional">Preliminar ou parcial</option>
+            </select></label>
+          </div>
           <p id="healthChartNote" class="health-chart-note"></p>
+          <div class="health-selection">
+            <p id="healthSelection" aria-live="polite"></p>
+            <button type="button" id="healthClear" class="theme-action" hidden>Limpar seleção</button>
+          </div>
           <div id="healthBars" class="health-bars"></div>
         </section>
       </div>

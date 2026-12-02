@@ -37,7 +37,7 @@ let periods;
 let years;
 const INITIAL_PERIOD = '2025-04';
 const state = {
-  metric: 'rain', city: 'posse', mapFocus: null, chart: 'line', range: 'year',
+  metric: 'rain', city: 'posse', mapFocus: null, region: '', chart: 'line', range: 'year',
   period: INITIAL_PERIOD, chartPeriod: INITIAL_PERIOD, recurrencePeriod: INITIAL_PERIOD,
 };
 let player;
@@ -81,9 +81,13 @@ function mapEntries(period) {
   return Object.keys(data.municipalities).map(id => ({ id, ...reading(period, id) }));
 }
 
+function regionEntries(entries) {
+  return state.region ? entries.filter(entry => data.municipalities[entry.id].region === state.region) : entries;
+}
+
 function mapMonth(period) {
   if (wholeState() && state.metric !== 'drought') {
-    const entries = mapEntries(period);
+    const entries = regionEntries(mapEntries(period));
     const count = entries.filter(entry => entry.value !== null).length;
     return { period, label: count ? `${count}/${entries.length} locais` : 'Sem dados', available: count > 0 };
   }
@@ -129,32 +133,34 @@ function showOverview() {
   const info = METRICS[state.metric];
   const selected = reading();
   const entries = mapEntries(state.period);
-  const present = entries.filter(entry => entry.value !== null).length;
+  const regional = regionEntries(entries);
+  const present = regional.filter(entry => entry.value !== null).length;
   const stateOverview = wholeState() && !statewide;
   const year = yearOf(state.period);
   const valid = MONTHS.reduce((total, _, index) => total + Number(mapMonth(monthDate(year, index + 1)).available), 0);
   $('statMetric').textContent = info.title;
-  $('statValue').textContent = stateOverview ? (present ? `${present}/${entries.length}` : 'Sem dados') : selected.value === null ? 'Sem valor' : isNumber(selected.value) ? display(selected.value) : statewide ? display(selected.value) : 'Com registro';
-  $('statPlace').textContent = `${wholeState() ? 'Goiás' : analysisPlace()} · ${labelDate(state.period)}`;
+  $('statValue').textContent = stateOverview ? (present ? `${present}/${regional.length}` : 'Sem dados') : selected.value === null ? 'Sem valor' : isNumber(selected.value) ? display(selected.value) : statewide ? display(selected.value) : 'Com registro';
+  const place = wholeState() ? (state.region ? `Região ${state.region}` : 'Goiás') : analysisPlace();
+  $('statPlace').textContent = `${place} · ${labelDate(state.period)}`;
   $('statMapLabel').textContent = statewide || stateOverview ? 'Escala da leitura' : 'Cobertura no mapa';
-  $('statMapValue').textContent = statewide ? 'Estadual' : stateOverview ? 'Municipal' : `${present}/${entries.length}`;
+  $('statMapValue').textContent = statewide ? 'Estadual' : stateOverview ? 'Municipal' : `${present}/${regional.length}`;
   $('statMapDetail').textContent = statewide ? 'Monitor de Secas' : stateOverview ? 'Municípios da planilha' : 'Municípios com registro';
   $('statYearLabel').textContent = `Cobertura em ${year}`;
   $('statYearValue').textContent = `${valid}/12`;
-  drawMap({ scope: statewide ? 'state' : 'municipal', city: state.city, mapFocus: state.mapFocus, entries, selected, maximum: mapMaximum(), display, tone: info.tone, categories: CATEGORIES, numeric: !categorical(state.metric), date: labelDate(state.period), metric: info.option, classes: mapClasses[state.metric] });
+  drawMap({ scope: statewide ? 'state' : 'municipal', city: state.city, mapFocus: state.mapFocus, region: state.region, entries, selected, maximum: mapMaximum(), display, tone: info.tone, categories: CATEGORIES, numeric: !categorical(state.metric), date: labelDate(state.period), metric: info.option, classes: mapClasses[state.metric] });
 }
 
 function showReading() {
   const { metric, period, city } = state;
   const statewide = metric === 'drought';
   if (wholeState() && !statewide) {
-    const entries = mapEntries(period);
+    const entries = regionEntries(mapEntries(period));
     const count = entries.filter(entry => entry.value !== null).length;
     $('placeRegion').textContent = 'Visão geral';
-    $('placeName').textContent = 'Estado de Goiás';
+    $('placeName').textContent = state.region ? `Região ${state.region}` : 'Estado de Goiás';
     $('placeStation').textContent = labelDate(period);
     $('valueCard').innerHTML = `<p class="eyebrow">${escape(METRICS[metric].title)}</p><p class="reading">${count}/${entries.length}</p><p class="context">Municípios da planilha com dados neste mês</p>`;
-    $('monthDetail').textContent = count ? 'Selecione um município para consultar seu registro.' : 'Nenhum dos municípios da planilha tem valor neste mês.';
+    $('monthDetail').textContent = count ? 'Selecione um município para consultar seu registro.' : 'Nenhum município do recorte tem valor neste mês.';
     return;
   }
   const municipality = data.municipalities[city];
@@ -328,8 +334,14 @@ function showSelection() {
   const chartRange = $('chartRange');
   chartRange.setAttribute('aria-pressed', String(state.range === 'all'));
   chartRange.textContent = state.range === 'all' ? `Voltar para ${yearOf(state.chartPeriod)}` : 'Ver série 2017–2026';
-  player.render(state.period, MONTHS.map((_, index) => mapMonth(monthDate(year, index + 1))), wholeState(), `${state.metric}/${state.mapFocus ?? 'goias'}`);
-  $('city').value = state.mapFocus ?? 'goias';
+  const playThroughGaps = wholeState() && !state.region;
+  player.render(state.period, MONTHS.map((_, index) => mapMonth(monthDate(year, index + 1))), playThroughGaps,
+    `${state.metric}/${state.mapFocus ?? (state.region || 'goias')}`);
+  const regionOption = $('mapRegionOption');
+  regionOption.hidden = !state.region;
+  regionOption.disabled = !state.region;
+  regionOption.textContent = state.region ? `Região ${state.region}` : '';
+  $('city').value = state.mapFocus ?? (state.region ? 'region' : 'goias');
   $('city').disabled = state.metric === 'drought';
   for (const button of $('metrics').querySelectorAll('[data-metric]')) button.setAttribute('aria-pressed', button.dataset.metric === state.metric);
   for (const button of document.querySelectorAll('[data-chart]')) {
@@ -409,15 +421,27 @@ function selectCity(city) {
   stop();
   state.city = city;
   state.mapFocus = city;
+  if (state.region && state.region !== data.municipalities[city].region) state.region = '';
   state.chartPeriod = closestRecordedPeriod(state.chartPeriod);
   setPeriod(closestRecordedPeriod(state.period));
+}
+
+function selectMapRegion(region) {
+  if (state.region === region && !state.mapFocus) return;
+  if (state.mapFocus) stop();
+  state.region = region;
+  state.mapFocus = null;
+  render();
 }
 
 function selectMetric(metric) {
   if (metric === state.metric) return;
   stop();
   state.metric = metric;
-  if (metric === 'drought') state.mapFocus = null;
+  if (metric === 'drought') {
+    state.mapFocus = null;
+    state.region = '';
+  }
   state.chartPeriod = closestRecordedPeriod(state.chartPeriod);
   setPeriod(wholeState() ? state.period : closestRecordedPeriod(state.period));
 }
@@ -425,7 +449,7 @@ function selectMetric(metric) {
 function mount() {
   years = Array.from({ length: data.end - data.start + 1 }, (_, index) => data.start + index);
   periods = years.flatMap(year => SHORT.map((_, index) => monthDate(year, index + 1)));
-  drawMap = mountMap(map, data.municipalities, selectCity);
+  drawMap = mountMap(map, data.municipalities, selectCity, selectMapRegion);
   player = mountPlayback(MONTHS, periods, mapMonth, setPeriod);
   const watchPeriod = mountStateClimate(data.drought, MONTHS, labelDate, INITIAL_PERIOD);
   $('metrics').innerHTML = Object.entries(METRICS).map(([id, info]) => `<button type="button" class="metric" data-metric="${id}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${info.icon}"></path></svg>${info.option}</button>`).join('');
@@ -439,9 +463,10 @@ function mount() {
     setPeriod(watchPeriod());
   });
   $('mapResetView').addEventListener('click', () => {
-    if (!state.mapFocus) return;
-    stop();
+    if (!state.mapFocus && !state.region) return;
+    if (state.mapFocus) stop();
     state.mapFocus = null;
+    state.region = '';
     render();
   });
   const byRegion = new Map();
@@ -450,10 +475,11 @@ function mount() {
     options.push(`<option value="${key}">${escape(value.name)}</option>`);
     byRegion.set(value.region, options);
   }
-  $('city').innerHTML = '<option value="goias">Estado de Goiás</option>' +
+  $('city').innerHTML = '<option value="goias">Estado de Goiás</option><option id="mapRegionOption" value="region" hidden disabled></option>' +
     Array.from(byRegion, ([region, options]) => `<optgroup label="${escape(region)}">${options.join('')}</optgroup>`).join('');
   $('city').addEventListener('change', event => {
     if (event.target.value === 'goias') $('mapResetView').click();
+    else if (event.target.value === 'region') selectMapRegion(state.region);
     else selectCity(event.target.value);
   });
   const yearOptions = years.map(year => `<option value="${year}">${year}${year === data.end ? ' (parcial)' : ''}</option>`).join('');

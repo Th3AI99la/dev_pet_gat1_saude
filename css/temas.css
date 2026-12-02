@@ -94,6 +94,17 @@ html[data-theme="dark"] .health-topics button[aria-pressed="true"] { background:
 .health-regions button:hover, .health-regions button[aria-pressed="true"] { background: var(--surface-alt); border-color: var(--health-bar); }
 .health-map-detail { min-height: 2.7em; }
 .health-dimensions { display: flex; flex-wrap: wrap; gap: 5px; margin: 12px 0; }
+.health-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(129px,1fr)); gap: 6px 8px; }
+.health-filters label { min-width: 0; display: grid; gap: 3px; font-size: .72rem; color: var(--muted); }
+.health-filters select {
+  min-width: 0; width: 100%; min-height: 36px; padding: 4px 7px;
+  background: var(--surface-alt); color: var(--ink); border: 1px solid var(--line-strong);
+  border-radius: 6px; font-size: .75rem;
+}
+.health-selection {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px;
+  color: var(--ink); font-size: .76rem; margin-top: 8px;
+}
 .theme-action {
   border: 1px solid var(--line-strong); border-radius: 6px; padding: 6px 10px; min-height: 36px;
   color: var(--ink); font-size: .75rem; font-weight: 600; background: var(--surface-alt);
@@ -103,8 +114,12 @@ html[data-theme="dark"] .health-topics button[aria-pressed="true"] { background:
 .health-bars { margin-top: 12px; }
 .health-bar {
   display: grid; grid-template-columns: minmax(90px,1fr) minmax(55px,2.15fr) minmax(35px,auto);
-  gap: 7px; align-items: center; min-height: 34px; font-size: .76rem; border-bottom: 1px solid var(--line);
+  gap: 7px; align-items: center; width: 100%; min-height: 38px;
+  padding: 2px 6px; text-align: left; font-size: .76rem;
+  border-left: 2px solid transparent; border-bottom: 1px solid var(--line);
 }
+.health-bar:hover { background: var(--surface-alt); }
+.health-bar[aria-pressed="true"] { background: var(--surface-alt); border-left-color: var(--health-bar); font-weight: 600; }
 .health-bar > i { width: var(--bar-width); height: 10px; border-radius: 2px; background: var(--health-bar); }
 .health-bar.provisional > i { background: repeating-linear-gradient(-45deg, var(--health-bar) 0 3px, var(--health-soft) 3px 5px); }
 .health-bar strong { text-align: right; font-variant-numeric: tabular-nums; }
@@ -133,6 +148,8 @@ html[data-theme="dark"] .health-topics button[aria-pressed="true"] { background:
   .health-topics button b { grid-row: 1 / 3; grid-column: 2; padding: 0; font-size: 1.7rem; }
   .health-topics button small { grid-column: 1 / -1; }
   .health-table-scroll :is(th,td) { padding: 6px 4px; font-size: .7rem; }
+  .health-bar { grid-template-columns: minmax(70px,1fr) minmax(36px,1.5fr) minmax(38px,auto); min-height: 42px; }
+  .health-filters select { min-height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .theme-card, .health-region { transition: none; }
