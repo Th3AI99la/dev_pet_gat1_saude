@@ -33,11 +33,6 @@
       <div class="health-grid">
         <section class="panel health-panel" id="healthMapPanel" aria-labelledby="healthMapTitle">
           <div class="health-panel-head"><h2 id="healthMapTitle" tabindex="-1">Macrorregiões de saúde</h2><p id="healthMapUnit"></p></div>
-          <div class="health-map-controls" id="healthMapControls" hidden>
-            <label>Ano <select id="healthMapYear"></select></label>
-            <label>Mês <select id="healthMapMonth"></select></label>
-            <button type="button" id="healthMapReset" class="theme-action">Visão geral</button>
-          </div>
           <p id="healthMapSummary" class="health-map-summary" aria-live="polite" aria-atomic="true"></p>
           <svg id="healthMap" class="health-map" role="group" aria-labelledby="healthMapTitle" aria-describedby="healthMapUnit"></svg>
           <ul id="healthLegend" class="health-legend" aria-label="Faixas de contagem"></ul>
@@ -45,18 +40,10 @@
           <p id="healthMapNote" class="health-map-detail"></p>
         </section>
         <section class="panel health-panel" aria-labelledby="healthChartTitle">
-          <div class="health-panel-head"><h2 id="healthChartTitle">Distribuição dos registros</h2><p>Dados da planilha do GAT 1. Selecione um ano, mês ou macrorregião nas barras para atualizar o mapa.</p></div>
-          <div id="healthDimensions" class="health-dimensions" aria-label="Recortes dos dados"></div>
-          <div class="health-filters" role="group" aria-label="Filtros da distribuição">
-            <label>Ordenar<select id="healthOrder">
-              <option value="natural">Ordem do recorte</option><option value="descending">Maior contagem</option><option value="ascending">Menor contagem</option>
-            </select></label>
-            <label>Exibir<select id="healthMeasure">
-              <option value="count">Contagem</option><option value="percent">% do total</option>
-            </select></label>
-            <label id="healthStatusFilter">Situação dos dados<select id="healthPeriodStatus">
-              <option value="all">Todos os anos</option><option value="final">Dados finais</option><option value="provisional">Preliminar ou parcial</option>
-            </select></label>
+          <div class="health-panel-head"><h2 id="healthChartTitle">Distribuição dos registros</h2><p>Selecione uma barra para atualizar o mapa.</p></div>
+          <div class="health-chart-controls">
+            <div id="healthDimensions" class="health-dimensions" aria-label="Recortes dos dados"></div>
+            <button type="button" id="healthMapReset" class="theme-action" hidden>Todo o período</button>
           </div>
           <p id="healthChartNote" class="health-chart-note"></p>
           <div id="healthBars" class="health-bars"></div>
@@ -65,16 +52,17 @@
       <section class="panel health-panel health-overview" aria-labelledby="healthOverviewTitle" id="healthOverview" hidden>
         <div class="health-panel-head overview-head">
           <div><h2 id="healthOverviewTitle">Evolução no tempo</h2><p id="healthOverviewSource"></p></div>
-          <label>Localidade <select id="healthOverviewRegion"></select></label>
+          <p id="healthOverviewRegion"></p>
         </div>
         <h3 class="health-overview-subtitle">Evolução anual</h3>
         <div id="healthYearTrend" class="health-year-trend"></div>
         <h3 class="health-overview-subtitle">Calendário mensal</h3>
         <div id="healthHeatmap" class="health-heatmap" role="region" aria-label="Tabela de intensidade mensal" tabindex="0"></div>
+        <p id="healthCalendarReading" class="health-map-summary" aria-live="polite" hidden></p>
         <p class="health-chart-note" id="healthCoverageNote"></p>
       </section>
       <section class="panel health-panel health-table-panel" aria-labelledby="healthTableTitle">
-        <div class="health-panel-head"><h2 id="healthTableTitle">Tabela do recorte</h2><button type="button" id="healthCsv" class="theme-action">Baixar CSV</button></div>
+        <div class="health-panel-head"><div><h2 id="healthTableTitle">Tabela da planilha do GAT 1</h2><p id="healthWorkbookScope"></p></div><button type="button" id="healthCsv" class="theme-action">Baixar CSV</button></div>
         <div class="health-table-scroll"><table>
           <caption id="healthCaption" class="sr-only"></caption>
           <thead><tr><th scope="col">Categoria</th><th scope="col">Registros</th><th scope="col">Participação</th><th scope="col">Células</th></tr></thead>
@@ -87,7 +75,7 @@
         <p id="healthTopicNote"></p>
         <ul>
           <li>Os mapas apresentam contagens por macrorregião de residência. As faixas da legenda são próprias de cada indicador. Comparações de risco exigem um denominador.</li>
-          <li>A distribuição por mês soma os meses de mesmo nome de 2018 a 2026. Ano, mês, macrorregião e idade materna são recortes agregados independentes na planilha.</li>
+          <li>Sem um ano em foco, o gráfico mensal soma os meses de mesmo nome. A tabela da planilha traz os totais originais por ano, mês, macrorregião e idade materna.</li>
           <li>A planilha informa dados finais até 2024, extraídos em 02/12/2025. Os dados de 2025 são preliminares (28/07/2026) e os de 2026 correspondem à 2ª prévia (01/09/2026).</li>
           <li>A evolução mês a mês e os gráficos de detalhe usam a consulta aos arquivos oficiais de disseminação do <a href="https://dadosabertos.saude.gov.br/dataset/sim">SIM</a> e do <a href="https://dadosabertos.saude.gov.br/dataset/sistema-de-informacao-sobre-nascidos-vivos-sinasc">SINASC</a>, identificada em cada visualização. Diferenças entre extrações podem alterar os totais.</li>
           <li>Limites das macrorregiões construídos pela união da malha municipal do IBGE conforme a <a href="https://goias.gov.br/saude/regionais-de-saude/" rel="noopener noreferrer">regionalização da SES-GO</a>.</li>
