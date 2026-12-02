@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Indicadores de transtorno falciforme, fibrose cística e anomalias congênitas em Goiás.">
+  <title>Saúde em Goiás · PET-Saúde Clima</title>
+  <link rel="icon" href="assets/logo-pet-saude-clima.jpg" type="image/jpeg">
+  <link rel="preload" href="assets/poppins-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/painel.css">
+  <link rel="stylesheet" href="css/temas.css">
+  <script type="module" src="js/saude.js"></script>
+</head>
+<body>
+  <a class="skip" href="#saude">Pular para o painel</a>
+  <header class="topbar">
+    <div class="frame theme-header">
+      <a href="./" class="brand"><img src="assets/logo-pet-saude-clima.jpg" alt="" width="48" height="48"><span>PET-Saúde Clima<small>UEG · GAT 1 · Goiás</small></span></a>
+      <button type="button" id="themeToggle" class="theme-switch" aria-pressed="false" aria-label="Ativar modo escuro"><span id="themeIcon" aria-hidden="true">☾</span><span id="themeLabel">Escuro</span></button>
+    </div>
+  </header>
+  <main id="saude" class="frame health-main">
+    <nav class="theme-nav" aria-label="Temas"><a href="./">Início</a><a href="clima.html">Clima em Goiás</a><a href="saude.html" aria-current="page">Saúde em Goiás</a></nav>
+    <div class="health-heading">
+      <div><h1>Saúde em Goiás</h1><p>Registros por residência em Goiás, de 2018 a 2026.</p></div>
+      <p class="health-data-status">2025 preliminar · 2026 parcial</p>
+    </div>
+    <div id="healthStatus" class="loading" role="status">Carregando os indicadores…</div>
+    <div id="healthContent" hidden>
+      <section aria-label="Condição de saúde">
+        <div id="healthTopics" class="health-topics"></div>
+      </section>
+      <div class="health-grid">
+        <section class="panel health-panel" aria-labelledby="healthMapTitle">
+          <div class="health-panel-head"><h2 id="healthMapTitle">Macrorregiões de saúde</h2><p id="healthMapUnit"></p></div>
+          <svg id="healthMap" class="health-map" aria-labelledby="healthMapTitle"></svg>
+          <ul id="healthLegend" class="health-legend" aria-label="Faixas de contagem"></ul>
+          <div id="healthRegions" class="health-regions" aria-label="Selecionar macrorregião"></div>
+          <p id="healthMapDetail" class="health-map-detail" aria-live="polite">Selecione uma macrorregião para ver sua participação no total estadual.</p>
+        </section>
+        <section class="panel health-panel" aria-labelledby="healthChartTitle">
+          <div class="health-panel-head"><h2 id="healthChartTitle">Distribuição dos registros</h2><p>Escolha um recorte da planilha.</p></div>
+          <div id="healthDimensions" class="health-dimensions" aria-label="Recortes dos dados"></div>
+          <p id="healthChartNote" class="health-chart-note"></p>
+          <div id="healthBars" class="health-bars"></div>
+        </section>
+      </div>
+      <section class="panel health-panel health-table-panel" aria-labelledby="healthTableTitle">
+        <div class="health-panel-head"><h2 id="healthTableTitle">Tabela do recorte</h2><button type="button" id="healthCsv" class="theme-action">Baixar CSV</button></div>
+        <div class="health-table-scroll"><table>
+          <caption id="healthCaption" class="sr-only"></caption>
+          <thead><tr><th scope="col">Categoria</th><th scope="col">Registros</th><th scope="col">Participação</th><th scope="col">Células</th></tr></thead>
+          <tbody id="healthRows"></tbody><tfoot id="healthTotalRow"></tfoot>
+        </table></div>
+      </section>
+      <details class="panel health-panel health-method" open>
+        <summary>Fontes e como interpretar</summary>
+        <p id="healthSource"></p>
+        <p id="healthTopicNote"></p>
+        <ul>
+          <li>Os mapas apresentam contagens por macrorregião de residência. As faixas da legenda são próprias de cada indicador. Comparações de risco exigem um denominador.</li>
+          <li>A distribuição por mês soma os meses de mesmo nome de 2018 a 2026. Ano, mês, macrorregião e idade materna são recortes agregados independentes na planilha.</li>
+          <li>A planilha informa dados finais até 2024, extraídos em 02/12/2025. Os dados de 2025 são preliminares (28/07/2026) e os de 2026 correspondem à 2ª prévia (01/09/2026).</li>
+          <li>Limites das macrorregiões construídos pela união da malha municipal do IBGE conforme a <a href="https://goias.gov.br/saude/regionais-de-saude/" rel="noopener noreferrer">regionalização da SES-GO</a>.</li>
+        </ul>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

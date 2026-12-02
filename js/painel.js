@@ -9,7 +9,7 @@ import { mountStateClimate } from './goias.js';
 const MONTHS = 'Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' ');
 const SHORT = MONTHS.map(month => month.slice(0, 3));
 const METRICS = {
-  rain: { title: 'Precipitação', option: 'Chuva', unit: 'mm', tone: '#3c8cbb', icon: 'M4 16a4 4 0 0 1 1-7.9 6 6 0 0 1 11-.7A4.5 4.5 0 0 1 19 16M7 17l-1 3m6-3-1 3m6-3-1 3' },
+  rain: { title: 'Precipitação', option: 'Chuva', unit: 'mm', tone: '#6550cb', icon: 'M4 16a4 4 0 0 1 1-7.9 6 6 0 0 1 11-.7A4.5 4.5 0 0 1 19 16M7 17l-1 3m6-3-1 3m6-3-1 3' },
   humidity: { title: 'Umidade relativa média', option: 'Umidade', unit: '%', tone: '#32958d', icon: 'M12 3c2.6 4 6.5 8 6.5 12A6.5 6.5 0 0 1 5.5 15c0-4 3.9-8 6.5-12Zm-3 13a3 3 0 0 0 3 3' },
   lowHumidity: { title: 'Dias de baixa umidade', option: 'Baixa umidade', unit: 'dias', tone: '#aa622d', icon: 'M12 3c2.6 4 6.5 8 6.5 12A6.5 6.5 0 0 1 5.5 15c0-4 3.9-8 6.5-12ZM9 15h6' },
   fire: { title: 'Média de queimadas', option: 'Queimadas', unit: '', tone: '#be5b3a', icon: 'M12 3c1 5-3 6-3 9-1-1-2-2-2-4a8 8 0 0 0-2.5 6A7.5 7.5 0 0 0 12 21c4.1 0 7.5-2.8 7.5-7 0-3.3-2.3-6.7-4.7-8.5.2 2.8-1.3 4.8-2 5.2.1-2.8.2-4.6-.8-7.7Z' },
@@ -17,9 +17,9 @@ const METRICS = {
   events: { title: 'Eventos climáticos', option: 'Eventos', unit: '', tone: '#8d79ad', icon: 'M6 4h12v16H6zM9 8h6m-6 4h6m-6 4h4' },
 };
 const CATEGORIES = {
-  mixed: ['Avanço e recuo', '#bdb0d7'], retreat: ['Recuo', '#a5d3bc'], advance: ['Avanço', '#e7b980'],
-  stable: ['Estabilidade', '#abc5d8'], other: ['Outro registro', '#d3c4a1'],
-  described: ['Descrição disponível', '#aad0b5'], limited: ['Dados limitados', '#ecd7a9'],
+  mixed: ['Avanço e recuo', '#8965c9'], retreat: ['Recuo', '#69a44f'], advance: ['Avanço', '#dc562b'],
+  stable: ['Estabilidade', '#efb648'], other: ['Outro registro', '#b8b0a1'],
+  described: ['Descrição disponível', '#76bc9a'], limited: ['Dados limitados', '#edb759'],
 };
 const monthDate = (year, month) => `${year}-${String(month).padStart(2, '0')}`;
 const numberMonth = period => Number(period.slice(5));
