@@ -1,0 +1,146 @@
+{
+  "sim-2018": {
+    "title": "Mortalidade Geral 2018",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIM/csv/Mortalidade_Geral_2018_csv.zip",
+    "resource": "f8d42c79-568c-4008-890d-620efbe05887",
+    "updated": "2026-10-28T15:46:52.300968",
+    "sha256": "9d9807bde1a745562504473332add042031b43212792d8aba7d746e11b6dd1f4",
+    "bytes": 71708152
+  },
+  "sim-2019": {
+    "title": "Mortalidade Geral 2019",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIM/csv/Mortalidade_Geral_2019_csv.zip",
+    "resource": "f2fb2f7a-1b3c-43f6-8898-6c061155659e",
+    "updated": "2026-10-28T15:46:29.746902",
+    "sha256": "66501b7348ad77d8e88bcb6306d86dc555496fe65258333440998f2472c66480",
+    "bytes": 81336392
+  },
+  "sim-2020": {
+    "title": "Mortalidade Geral 2020",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIM/csv/Mortalidade_Geral_2020_csv.zip",
+    "resource": "c622b337-a522-4243-bf19-6c971e809cff",
+    "updated": "2026-10-28T15:46:09.868036",
+    "sha256": "ac626dff18876eaa572f724966fb05cd5f42529fc6bdd5507ce5dfbd08146142",
+    "bytes": 91585111
+  },
+  "sim-2021": {
+    "title": "Mortalidade Geral 2021",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIM/csv/Mortalidade_Geral_2021_csv.zip",
+    "resource": "2dee2fc9-d19f-41bc-b058-6d4154f126ab",
+    "updated": "2026-10-28T15:45:48.098249",
+    "sha256": "6a8fe8077cf11cbf2ae8d783d4b786968de4e7606ca52c2a04c97d864aa89e4f",
+    "bytes": 106736013
+  },
+  "sim-2022": {
+    "title": "Mortalidade Geral 2022",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIM/csv/Mortalidade_Geral_2022_csv.zip",
+    "resource": "9ade641a-1f25-40d9-b55b-cff7096eb5b4",
+    "updated": "2026-10-29T20:53:26.824360",
+    "sha256": "b8fb61ab39b2408b1eebaeae9ed9d7917122746325352a5ea24cd251b7a7eb90",
+    "bytes": 95094331
+  },
+  "sim-2023": {
+    "title": "Mortalidade Geral 2023",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIM/csv/Mortalidade_Geral_2023_csv.zip",
+    "resource": "2a7269c5-91b2-4569-8b36-3ab775328555",
+    "updated": "2026-10-29T20:53:57.056457",
+    "sha256": "4409b41e945506fb46b35864f2f2a846e05ba6b650422d69f2fba853b4985621",
+    "bytes": 91367216
+  },
+  "sim-2024": {
+    "title": "Mortalidade Geral 2024",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIM/csv/Mortalidade_Geral_2024_csv.zip",
+    "resource": "f0bdf83f-708e-4de9-9582-959055844ae9",
+    "updated": "2026-10-28T15:45:24.258379",
+    "sha256": "a68437fc88d7e3be42466aa14d8d766b9855c360f121afc1392ac9f1ff7a795d",
+    "bytes": 95388395
+  },
+  "sim-2025": {
+    "title": "Mortalidade Geral 2025 - preliminar",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIM/csv/Mortalidade_Geral_2025_csv.zip",
+    "resource": "46af9bc8-8483-4878-8766-dca19914664c",
+    "updated": "2026-08-31T19:22:45.514092",
+    "sha256": "5310e79d14656b0073310d773f0d187bf501b90d342137ac06074a9b1478654a",
+    "bytes": 58609173
+  },
+  "sim-2026": {
+    "title": "Mortalidade Geral 2026 2ª prévia",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIM/csv/Mortalidade_Geral_2026_csv.zip",
+    "resource": "d1d2d076-e897-4374-9d8a-415bc0151187",
+    "updated": "2026-10-09T17:23:30.692385",
+    "sha256": "a29f9d8786914ec2b4eb3655027d693938afd69a621d927e9ce3abddadd500e8",
+    "bytes": 56274805
+  },
+  "sinasc-2018": {
+    "title": "Nascidos Vivos - 2018",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2018_csv.zip",
+    "resource": "315c844f-012d-4d17-8af9-745777982a3b",
+    "updated": "2026-05-08T17:26:55.247802",
+    "sha256": "1367ac0d8350e74128c752b896f98d7ba88f3720a7ff850ebb3f4c528f137315",
+    "bytes": 119578829
+  },
+  "sinasc-2019": {
+    "title": "Nascidos Vivos - 2019",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2019_csv.zip",
+    "resource": "54575407-0987-42b5-a728-c01f610d364c",
+    "updated": "2026-05-08T17:27:03.687111",
+    "sha256": "4d528a8b6338ac3d811ee311e443f55366cbbef2e50dae1e0edd905c9d27d373",
+    "bytes": 115471101
+  },
+  "sinasc-2020": {
+    "title": "Nascidos Vivos - 2020",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2020_csv.zip",
+    "resource": "7a139c1b-a4b0-4967-a94c-33a5dfae667b",
+    "updated": "2026-05-08T17:27:11.596560",
+    "sha256": "d06af4961ab021cf5b55bf913672036bd45280b87d73256f4fca8bf48f90104c",
+    "bytes": 110956183
+  },
+  "sinasc-2021": {
+    "title": "Nascidos Vivos - 2021",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2021_csv.zip",
+    "resource": "16b72608-a6f0-45f6-8dee-75925ad195ce",
+    "updated": "2026-05-08T17:40:47.076595",
+    "sha256": "240eb1f03aa9cb5e9af3369b747b2ad67bda6b2e0c094f9d156b2e65e68ea802",
+    "bytes": 108627610
+  },
+  "sinasc-2022": {
+    "title": "Nascidos Vivos - 2022",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2022_csv.zip",
+    "resource": "41a83273-5760-48a3-9740-1be727db06cf",
+    "updated": "2026-05-08T17:40:55.232481",
+    "sha256": "89e6f791a24705889bfaae4ba7cfc834e68630361d99c276f377c0837bdefbf5",
+    "bytes": 105146642
+  },
+  "sinasc-2023": {
+    "title": "Nascidos Vivos - 2023",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2023_csv.zip",
+    "resource": "72a97e9d-e525-4f26-9ecd-b5eff6cd1796",
+    "updated": "2026-05-08T17:41:03.585206",
+    "sha256": "c4ce57f7aa539023e915b6820a466047466f87d48c81f8c1714ae21c21be510e",
+    "bytes": 106371533
+  },
+  "sinasc-2024": {
+    "title": "Nascidos Vivos - 2024",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2024_csv.zip",
+    "resource": "61145247-d2bb-463a-befc-01dd5a86ff34",
+    "updated": "2026-05-08T17:41:11.634468",
+    "sha256": "27e55de6359e1b1914301dc1d752d78e9535a7a52cc0640931dd94876aca6027",
+    "bytes": 92289354
+  },
+  "sinasc-2025": {
+    "title": "Nascidos Vivos - 2025 - preliminar",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2025_csv.zip",
+    "resource": "7f63d984-97aa-44da-891d-72b1dd6c5122",
+    "updated": "2026-08-31T18:37:59.180502",
+    "sha256": "f2b262e60da79e8c611a8b7fd19735e9b8bf0674711793e80cb32bfc0c8b7143",
+    "bytes": 102484647
+  },
+  "sinasc-2026": {
+    "title": "Nascidos Vivos - 2026 - 2ª prévia",
+    "url": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2026_csv.zip",
+    "resource": "e90a7998-e351-4eed-b029-8c94968aaf66",
+    "updated": "2026-10-02T14:40:10.336179",
+    "sha256": "d97679f971570694502bbdf4ad9094d832620b56cc636815eaef1a8cfe49c29e",
+    "bytes": 64798812
+  }
+}

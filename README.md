@@ -22,7 +22,9 @@ Na seção **Planilha completa**, use o seletor de abas, a busca e a paginação
 
 ## Saúde em Goiás
 
-O painel de saúde usa a cópia local XLS-004, com as três abas da planilha compartilhada. Cada botão de tema atualiza o mapa das cinco macrorregiões e a tabela. Os botões **Ano**, **Mês**, **Macrorregião** e, para anomalias, **Idade da mãe** exibem distribuições agregadas independentes. Selecione uma ou mais barras para filtrar a tabela e obter o subtotal. Em **Ano**, é possível filtrar pela situação dos dados. A ordenação e a opção de exibir percentuais funcionam em todos os recortes. Selecionar uma área no mapa abre o recorte por macrorregião, e selecionar uma barra desse recorte destaca a área correspondente. O CSV baixa a tabela em exibição, com as referências às células. O período vai de 2018 a 2026, com 2025 preliminar e 2026 parcial. [Indicadores, critérios e cartografia](fontes/SAUDE.md)
+O painel de saúde usa a cópia local XLS-004, com as três abas da planilha compartilhada. Os botões **Ano**, **Mês**, **Macrorregião** e, para anomalias, **Idade da mãe** exibem as distribuições da planilha. Ao clicar em uma barra ou área do mapa, abre-se uma janela de detalhe e a tabela fica no recorte em exibição. O CSV usa a tabela da planilha, com as referências às células.
+
+Os mapas de detalhe, a série anual e o calendário mensal usam contagens recalculadas a partir dos arquivos oficiais do SIM e do SINASC. Ao abrir um mês, escolha um ano para ver a contagem daquele mês por macrorregião. Os valores da planilha e do Portal aparecem com suas próprias fontes. A evolução anual distingue 2025 preliminar e 2026 parcial. [Indicadores, critérios e cartografia](fontes/SAUDE.md)
 
 Para regenerar os JSON e as quatro imagens de apresentação a partir do XLSX local:
 
@@ -34,6 +36,13 @@ python scripts/gerar_figuras_saude.py --saida 'tmp\figuras-saude'
 ```
 
 As imagens para os slides ficam em `06_Entregas/Apresentacoes/`, no acervo local. O site usa os JSON agregados.
+
+O cruzamento usa os ZIPs nacionais em `tmp/saude-oficial/`, com as chaves `sim-ANO.zip` e `sinasc-ANO.zip` e o catálogo `recursos.json`. As URLs e os hashes usados estão no [manifesto](fontes/fontes-saude-detalhes.json).
+
+```powershell
+python -m pip install pandas
+python scripts/preparar_saude_detalhes.py --entrada 'tmp\saude-oficial'
+```
 
 ## Executar no Visual Studio
 

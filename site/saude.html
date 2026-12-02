@@ -36,10 +36,10 @@
           <svg id="healthMap" class="health-map" aria-labelledby="healthMapTitle"></svg>
           <ul id="healthLegend" class="health-legend" aria-label="Faixas de contagem"></ul>
           <div id="healthRegions" class="health-regions" aria-label="Selecionar macrorregião"></div>
-          <p id="healthMapDetail" class="health-map-detail" aria-live="polite">Selecione uma macrorregião para abrir seu recorte na distribuição.</p>
+          <p class="health-map-detail">Abra uma macrorregião para ver sua evolução no tempo.</p>
         </section>
         <section class="panel health-panel" aria-labelledby="healthChartTitle">
-          <div class="health-panel-head"><h2 id="healthChartTitle">Distribuição dos registros</h2><p>Clique nas barras para selecionar categorias e filtrar a tabela.</p></div>
+          <div class="health-panel-head"><h2 id="healthChartTitle">Distribuição dos registros</h2><p>Abra uma barra para ver o detalhe do ano, mês ou região.</p></div>
           <div id="healthDimensions" class="health-dimensions" aria-label="Recortes dos dados"></div>
           <div class="health-filters" role="group" aria-label="Filtros da distribuição">
             <label>Ordenar<select id="healthOrder">
@@ -53,13 +53,20 @@
             </select></label>
           </div>
           <p id="healthChartNote" class="health-chart-note"></p>
-          <div class="health-selection">
-            <p id="healthSelection" aria-live="polite"></p>
-            <button type="button" id="healthClear" class="theme-action" hidden>Limpar seleção</button>
-          </div>
           <div id="healthBars" class="health-bars"></div>
         </section>
       </div>
+      <section class="panel health-panel health-overview" aria-labelledby="healthOverviewTitle" id="healthOverview" hidden>
+        <div class="health-panel-head overview-head">
+          <div><h2 id="healthOverviewTitle">Evolução no tempo</h2><p id="healthOverviewSource"></p></div>
+          <label>Localidade <select id="healthOverviewRegion"></select></label>
+        </div>
+        <h3 class="health-overview-subtitle">Evolução anual</h3>
+        <div id="healthYearTrend" class="health-year-trend"></div>
+        <h3 class="health-overview-subtitle">Calendário mensal</h3>
+        <div id="healthHeatmap" class="health-heatmap" role="region" aria-label="Tabela de intensidade mensal" tabindex="0"></div>
+        <p class="health-chart-note" id="healthCoverageNote"></p>
+      </section>
       <section class="panel health-panel health-table-panel" aria-labelledby="healthTableTitle">
         <div class="health-panel-head"><h2 id="healthTableTitle">Tabela do recorte</h2><button type="button" id="healthCsv" class="theme-action">Baixar CSV</button></div>
         <div class="health-table-scroll"><table>
@@ -76,10 +83,21 @@
           <li>Os mapas apresentam contagens por macrorregião de residência. As faixas da legenda são próprias de cada indicador. Comparações de risco exigem um denominador.</li>
           <li>A distribuição por mês soma os meses de mesmo nome de 2018 a 2026. Ano, mês, macrorregião e idade materna são recortes agregados independentes na planilha.</li>
           <li>A planilha informa dados finais até 2024, extraídos em 02/12/2025. Os dados de 2025 são preliminares (28/07/2026) e os de 2026 correspondem à 2ª prévia (01/09/2026).</li>
+          <li>A evolução mês a mês e os gráficos de detalhe usam a consulta aos arquivos oficiais de disseminação do <a href="https://dadosabertos.saude.gov.br/dataset/sim">SIM</a> e do <a href="https://dadosabertos.saude.gov.br/dataset/sistema-de-informacao-sobre-nascidos-vivos-sinasc">SINASC</a>, identificada em cada visualização. Diferenças entre extrações podem alterar os totais.</li>
           <li>Limites das macrorregiões construídos pela união da malha municipal do IBGE conforme a <a href="https://goias.gov.br/saude/regionais-de-saude/" rel="noopener noreferrer">regionalização da SES-GO</a>.</li>
         </ul>
       </details>
     </div>
   </main>
+  <dialog id="healthDetailDialog" class="health-dialog" aria-labelledby="healthDetailTitle">
+    <div class="health-dialog-head">
+      <div><p id="healthDetailTopic"></p><h2 id="healthDetailTitle"></h2></div>
+      <button type="button" class="theme-action" id="healthDetailClose" autofocus>Fechar</button>
+    </div>
+    <div class="health-dialog-body">
+      <label class="health-detail-year" id="healthDetailYearField" hidden>Ano no detalhe <select id="healthDetailYear"></select></label>
+      <div id="healthDetailContent" aria-live="polite"></div>
+    </div>
+  </dialog>
 </body>
 </html>
