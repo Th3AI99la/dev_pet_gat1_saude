@@ -77,7 +77,7 @@ export function mountMap(geometry, cities, selectCity, selectRegion) {
   const pointers = new Map();
   let camera = overview;
   let destination = overview;
-  let cameraCity = null;
+  let cameraKey = null;
   let cameraFrame = null;
   let hovered, focused, lastReading, effectKey;
   let pinch = null;
@@ -171,12 +171,18 @@ export function mountMap(geometry, cities, selectCity, selectRegion) {
     place(camera[0] - dx / scale, camera[1] - dy / scale, camera[2], false);
   }
 
-  function moveCamera(id) {
-    if (id === cameraCity) return;
-    cameraCity = id;
+  function moveCamera(id, region, regionalEntries) {
+    const targetKey = id ?? (region ? `region:${region}` : null);
+    if (targetKey === cameraKey) return;
+    cameraKey = targetKey;
     let target = overview;
-    if (id) {
-      const { x, y, width, height } = groups.get(id).querySelector('.municipal-fill').getBBox();
+    if (id || region) {
+      const ids = id ? [id] : regionalEntries.map(entry => entry.id);
+      const boundaries = ids.map(key => groups.get(key).querySelector('.municipal-fill').getBBox());
+      const x = Math.min(...boundaries.map(box => box.x));
+      const y = Math.min(...boundaries.map(box => box.y));
+      const width = Math.max(...boundaries.map(box => box.x + box.width)) - x;
+      const height = Math.max(...boundaries.map(box => box.y + box.height)) - y;
       const ratio = geometry.width / geometry.height;
       const frameWidth = Math.min(geometry.width, Math.max(100, 1.62 * width, 1.62 * height * ratio));
       const frameHeight = frameWidth / ratio;
@@ -186,7 +192,8 @@ export function mountMap(geometry, cities, selectCity, selectRegion) {
         frameWidth, frameHeight,
       ];
     }
-    $('mapViewStatus').textContent = id ? `Mapa aproximado em ${cities[id].name}.` : 'Mapa enquadrado em Goiás inteiro.';
+    $('mapViewStatus').textContent = id ? `Mapa aproximado em ${cities[id].name}.` :
+      region ? `Mostrando os municípios da região ${region}.` : 'Mapa enquadrado em Goiás inteiro.';
     flyTo(target);
   }
 
@@ -244,7 +251,7 @@ export function mountMap(geometry, cities, selectCity, selectRegion) {
 
   function choose(id) {
     if (groups.get(id).getAttribute('aria-disabled') === 'true') return;
-    cameraCity = null; // força o reenquadramento mesmo se o município já estava em foco
+    cameraKey = null; // força o reenquadramento mesmo se o município já estava em foco
     selectCity(id);
   }
 
@@ -284,7 +291,7 @@ export function mountMap(geometry, cities, selectCity, selectRegion) {
   zoomIn.addEventListener('click', () => zoomBy(ZOOM_STEP));
   zoomOut.addEventListener('click', () => zoomBy(1 / ZOOM_STEP));
   reset.addEventListener('click', () => {
-    cameraCity = null;
+    cameraKey = null;
     $('mapViewStatus').textContent = 'Mapa enquadrado em Goiás inteiro.';
     flyTo(overview);
   });
@@ -377,11 +384,10 @@ export function mountMap(geometry, cities, selectCity, selectRegion) {
 
   /* ---------- Desenho ---------- */
 
-  let legendMetric;
+  let legendKey;
   return function draw({ scope, city, mapFocus, region, entries, selected, maximum, tone, display, categories, numeric, date, metric, classes }) {
     const statewide = scope === 'state';
     const entersStatewide = statewide && !lastReading?.statewide;
-    const regionChanged = region !== lastReading?.region;
     const regionalEntries = region ? entries.filter(entry => cities[entry.id].region === region) : entries;
     const key = `${date}/${metric}/${city}`;
     const changed = key !== effectKey;
@@ -393,6 +399,13 @@ export function mountMap(geometry, cities, selectCity, selectRegion) {
       button.setAttribute('aria-pressed', String(button.dataset.climateRegion === region));
     }
     svg.classList.toggle('map-state-only', statewide);
+    svg.classList.toggle('map-region-only', Boolean(region) && !statewide);
+    for (const [id, node] of groups) {
+      const outside = Boolean(region && cities[id].region !== region);
+      node.classList.toggle('map-region-context', outside);
+      if (outside && hovered === id) hovered = null;
+      if (outside && focused === id) focused = null;
+    }
     svg.classList.toggle('map-zoomed', Boolean(mapFocus));
     svg.classList.toggle('map-state-selected', !mapFocus && !region);
     reset.setAttribute('aria-pressed', String(!mapFocus && !region));
@@ -401,14 +414,10 @@ export function mountMap(geometry, cities, selectCity, selectRegion) {
     $('map-title').textContent = statewide ? 'Goiás · escala estadual' : mapFocus ? cities[mapFocus].name : region ? `Região ${region}` : 'Mapa de Goiás';
     $('mapSvgTitle').textContent = mapFocus ? `${cities[mapFocus].name} e arredores` : region ? `Municípios da região ${region} em Goiás` : 'Mapa de Goiás';
     if (entersStatewide) {
-      cameraCity = null;
+      cameraKey = null;
       flyTo(overview, true);
-    } else if (regionChanged && !mapFocus) {
-      cameraCity = null;
-      flyTo(overview);
-      $('mapViewStatus').textContent = region ? `Região ${region} destacada no mapa.` : 'Todas as regiões do levantamento no mapa.';
     } else {
-      moveCamera(mapFocus);
+      moveCamera(mapFocus, region, regionalEntries);
     }
     $('mapMetric').textContent = metric;
     stamp.textContent = date;
@@ -424,8 +433,9 @@ export function mountMap(geometry, cities, selectCity, selectRegion) {
       ? classes.bounds.filter(edge => edge === 0 ? value > edge : value >= edge).length
       : hasNumeric ? Math.min(STEPS - 1, Math.floor(value / maximum * STEPS)) : 0;
     const measurementColor = index => classes?.colors[index] ?? `color-mix(in srgb, ${tone} ${tint(index)}%, var(--map-ramp-base))`;
-    if (metric !== legendMetric) {
-      legendMetric = metric;
+    const currentLegend = metric + '/' + Boolean(region);
+    if (currentLegend !== legendKey) {
+      legendKey = currentLegend;
       let labels;
       if (classes) labels = classes.labels.map((label, index) => swatch(label, measurementColor(index)));
       else if (hasNumeric) labels = Array.from({ length: STEPS }, (_, i) => {
@@ -437,11 +447,12 @@ export function mountMap(geometry, cities, selectCity, selectRegion) {
       $('mapLegendTitle').textContent = classes ? `${classes.title} · ${classes.unit}` :
         statewide ? 'Mudança relatada no boletim de seca' : hasNumeric ? 'Valor informado na planilha' : 'Situação do registro';
       $('mapLegend').innerHTML = labels.join('') + swatch('Sem dados', '', 'legend-gap') +
-        (statewide ? '' : swatch('Fora do levantamento', '', 'legend-outside'));
+        (statewide || region ? '' : swatch('Fora do levantamento', '', 'legend-outside'));
       $('mapLegendNote').textContent = legendDescriptions[metric];
       const terms = statewide
         ? [['Sem dados', 'Mês sem boletim estadual utilizável na planilha.'], ['Avanço e recuo', 'Áreas com agravamento e áreas com atenuação no mesmo boletim.']]
         : [['Sem dados', 'Município estudado sem valor utilizável no mês.'], ['Fora do levantamento', 'Município que não integra a amostra de sete cidades.'], ['Regiões', 'Os nomes identificam os grupos de municípios da planilha.']];
+      if (region) terms.splice(1, 1);
       if (hasNumeric && !statewide) terms.unshift(['Zero', 'Valor registrado na planilha.']);
       $('mapLegendTerms').innerHTML = terms.map(([label, meaning]) =>
         `<div><dt>${escape(label)}</dt><dd>${escape(meaning)}</dd></div>`).join('');
@@ -474,14 +485,14 @@ export function mountMap(geometry, cities, selectCity, selectRegion) {
           : categories[entry.category]?.[1] ?? '#b5d8c1';
       node.setAttribute('aria-pressed', String(entry.id === mapFocus));
       node.classList.toggle('map-reference', !mapFocus && entry.id === city);
-      const outsideFocus = mapFocus && mapFocus !== entry.id;
+      const outsideRegion = Boolean(region && cities[entry.id].region !== region);
+      const outsideFocus = outsideRegion || (mapFocus && mapFocus !== entry.id);
       node.tabIndex = outsideFocus || !available ? -1 : 0;
       node.setAttribute('aria-disabled', String(!available));
       if (outsideFocus) node.setAttribute('aria-hidden', 'true');
       else node.removeAttribute('aria-hidden');
       node.classList.toggle('map-marker-missing', !available);
       node.classList.toggle('map-region-match', Boolean(region && cities[entry.id].region === region));
-      node.classList.toggle('map-region-context', Boolean(region && cities[entry.id].region !== region));
       node.style.setProperty('--city-fill', fill);
       const reading = !available ? 'Sem dados' : measured ? display(entry.value) : 'Registro';
       node.querySelector('.marker-reading').textContent = `${cities[entry.id].region} · ${reading}`;
