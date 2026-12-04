@@ -603,3 +603,26 @@ html .source-links a { color: var(--accent); }
   .geo-control { min-width: 31px; min-height: 31px; padding-inline: 7px; }
   .map-wrap .geo-controls { inset: 7px 7px auto auto; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes dashboard-fade {
+    from { opacity: .58; }
+  }
+  @keyframes dashboard-enter {
+    from { opacity: .72; transform: translateY(5px); }
+  }
+  :is(.theme-heading,.theme-card,.intro,.health-heading,#overviewStats,.health-topics) {
+    animation: dashboard-enter .24s ease-out;
+  }
+  :is(.theme-switch,.menu-toggle,.side-menu nav a,.metric,.play-action,.month-rail button) {
+    transition: background-color .18s, border-color .18s, color .18s, box-shadow .18s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+@media (max-width: 735px) {
+  html :is(.theme-switch,.menu-toggle) { min-height: 44px; min-width: 44px; }
+}

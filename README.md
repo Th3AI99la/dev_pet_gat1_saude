@@ -2,6 +2,12 @@
 
 O painel do PET-Saúde Clima, GAT 1, abre com a escolha entre **Clima em Goiás** e **Saúde em Goiás**. Os dois painéis têm endereços próprios e compartilham a preferência de tema claro ou escuro. [Clima em Goiás](https://th3ai99la.github.io/dev_pet_gat1_saude/clima.html) · [Saúde em Goiás](https://th3ai99la.github.io/dev_pet_gat1_saude/saude.html)
 
+## Navegação no celular
+
+- Em **Clima**, o menu superior abre as seções do painel. Os controles do mapa ficam ao lado do período e o botão **Estado inteiro** volta ao enquadramento estadual.
+- Em **Saúde**, os atalhos levam ao mapa, ao gráfico, ao calendário e à tabela. **Ver gráfico** e **Ver mapa** permitem alternar entre os dois blocos. No calendário, deslize na horizontal para ver todos os meses. O ano fica visível durante a rolagem.
+- A página inicial e os painéis usam transições curtas. As animações acrescentadas respeitam a preferência de movimento reduzido do sistema.
+
 ## Clima em Goiás
 
 Painel local do PET-Saúde Clima, GAT 1. O recorte vai de janeiro de 2017 a dezembro de 2026, com cobertura parcial em 2026. O menu lateral leva ao mapa, aos gráficos, à recorrência e à planilha completa. Os seis botões acima do mapa trocam o indicador e atualizam a explicação da legenda. A linha do tempo, os gráficos, a recorrência e os avisos estaduais têm períodos independentes. Ao trocar o recorte municipal, o mapa e o gráfico anual procuram o mês com valor mais próximo dentro do ano escolhido em cada seção. O tema é salvo no navegador.
@@ -44,9 +50,9 @@ python -m pip install pandas
 python scripts/preparar_saude_detalhes.py --entrada 'tmp\saude-oficial'
 ```
 
-## Executar no Visual Studio
+## Executar localmente
 
-No terminal aberto nesta pasta, rode:
+Abra um terminal na pasta do repositório. Para consultar o painel, basta ter Python e executar:
 
 ```powershell
 python app.py
@@ -58,9 +64,10 @@ Abra [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Use `Ctrl+C` no terminal 
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `site/index.html` | Página e informações de metodologia |
+| `site/index.html`, `site/clima.html`, `site/saude.html` | Entrada e os dois painéis |
+| `site/css/mapa.css` e `site/css/temas.css` | Layout e interações visuais dos mapas e da área de saúde |
 | `site/js/` | Mapa, gráficos, filtros, recorrência, CSV, explorador da planilha e tema |
-| `css/tailwind.css` | Fonte da folha de estilos. A saída compilada fica em `site/css/painel.css` |
+| `css/tailwind.css` e `css/experiencia.css` | Estilos compartilhados. A saída compilada fica em `site/css/painel.css` |
 | `site/assets/` | Dados JSON tratados, malha projetada e ícone |
 | `fontes/originais/` | Cópias locais dos anexos e das malhas de origem |
 | `fontes/auditoria.json` | Contagens do processamento e linhas com divergência de estação |
@@ -86,7 +93,7 @@ Sem `--planilha`, os dois scripts usam `fontes/originais/mapeamento por região.
 - A coluna I contém **médias de queimadas** de Posse, Rio Verde e São Miguel do Araguaia. Os valores são preservados, inclusive zeros. O significado da escala e a forma de cálculo não constam na planilha. Campos em branco, `NÃO CONSTA` e linhas sem município identificado ficam fora das séries numéricas. A coluna de quantidade estadual não tem valores numéricos aproveitáveis. A página não usa essas médias para calcular totais ou afirmar tendência de focos.
 - Os 68 registros do Monitor de Secas vão de janeiro de 2021 a outubro de 2026. As categorias do painel resumem o movimento descrito para Goiás. O boletim da SEMAD/CIMEHGO de **abril de 2025** tem 12 páginas e foi recebido como referência, com a página 5 física conferida no mapa estadual. O boletim não preenche as lacunas da série e seus polígonos de seca não foram vetorizados.
 - Em **Recorrência mês a mês**, escolha um mês para ver uma linha por ano. As barras comparam os valores do mesmo mês. Seca e Eventos têm rótulos no lugar de barras. Clique na linha de um ano com dados para abrir o detalhe e acessar a síntese da aba original. O período consultado é independente das outras seções. O CSV exporta os 120 meses do indicador e local selecionados, com valor, situação, linha e fonte informada.
-- A cartografia usa a API de Malhas do IBGE, qualidade mínima e os 246 municípios de Goiás. Os marcadores indicam posições aproximadas calculadas das geometrias, com ajuste visual de rótulo. As fontes meteorológicas foram identificadas na planilha, sem recomputar as séries a partir das observações horárias.
+- A cartografia usa a API de Malhas do IBGE, qualidade mínima e os 246 municípios de Goiás. Os rótulos usam posições aproximadas calculadas das geometrias, com ajuste visual. As fontes meteorológicas foram identificadas na planilha, sem recomputar as séries a partir das observações horárias.
 
 ## Figuras para slides
 
@@ -107,7 +114,7 @@ python scripts/gerar_figuras_municipios.py --atlas-goias 'tmp\figuras\tempestade
 
 ## Publicação
 
-`site/` é a saída estática. O Python prepara os dados antes da publicação e serve a versão de desenvolvimento. O GitHub Pages publica os arquivos de `site/` na raiz da branch `gh-pages`, com `.nojekyll`. Depois de mudar a `main`, sincronize a cópia de publicação e verifique a execução e o site público. [Painel publicado](https://th3ai99la.github.io/dev_pet_gat1_saude/)
+`site/` é a saída estática. O Python prepara os dados e serve a versão de desenvolvimento. O GitHub Pages publica uma cópia do conteúdo de `site/` na raiz da branch `gh-pages`, com `.nojekyll`. Alterações na `main` precisam ser sincronizadas com a branch de publicação. Ao conferir uma nova versão, abra a entrada e os dois painéis pelo link público e verifique os mapas, a troca de recortes, o calendário e a navegação no celular. [Painel publicado](https://th3ai99la.github.io/dev_pet_gat1_saude/)
 
 O SharePoint fica como possível origem de arquivos para a equipe em uma etapa posterior. Nesta etapa, a importação usa o XLSX local e funciona sem conta ou plugin de armazenamento.
 

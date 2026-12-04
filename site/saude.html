@@ -27,20 +27,30 @@
     </div>
     <div id="healthStatus" class="loading" role="status">Carregando os indicadores…</div>
     <div id="healthContent" hidden>
+      <nav class="health-mobile-links" aria-label="Seções de saúde">
+        <a href="#healthMapPanel">Mapa</a><a href="#healthChartPanel">Gráfico</a>
+        <a href="#healthCalendarTitle">Calendário</a><a href="#healthTablePanel">Tabela</a>
+      </nav>
       <section aria-label="Condição de saúde">
         <div id="healthTopics" class="health-topics"></div>
       </section>
       <div class="health-grid">
         <section class="panel health-panel" id="healthMapPanel" aria-labelledby="healthMapTitle">
-          <div class="health-panel-head"><h2 id="healthMapTitle" tabindex="-1">Macrorregiões de saúde</h2><p id="healthMapUnit"></p></div>
+          <div class="health-panel-head with-shortcut">
+            <div><h2 id="healthMapTitle" tabindex="-1">Macrorregiões de saúde</h2><p id="healthMapUnit"></p></div>
+            <a class="health-touch-link" href="#healthChartPanel">Ver gráfico</a>
+          </div>
           <p id="healthMapSummary" class="health-map-summary" aria-live="polite" aria-atomic="true"></p>
           <svg id="healthMap" class="health-map" role="group" aria-labelledby="healthMapTitle" aria-describedby="healthMapUnit"></svg>
           <ul id="healthLegend" class="health-legend" aria-label="Faixas de contagem"></ul>
           <div id="healthRegions" class="health-regions" aria-label="Selecionar macrorregião"></div>
           <p id="healthMapNote" class="health-map-detail"></p>
         </section>
-        <section class="panel health-panel" aria-labelledby="healthChartTitle">
-          <div class="health-panel-head"><h2 id="healthChartTitle">Distribuição dos registros</h2><p>Selecione uma barra para atualizar o mapa.</p></div>
+        <section class="panel health-panel" id="healthChartPanel" aria-labelledby="healthChartTitle">
+          <div class="health-panel-head with-shortcut">
+            <div><h2 id="healthChartTitle">Distribuição dos registros</h2><p>Selecione uma barra para atualizar o mapa.</p></div>
+            <a class="health-touch-link" href="#healthMapPanel">Ver mapa</a>
+          </div>
           <div class="health-chart-controls">
             <div id="healthDimensions" class="health-dimensions" aria-label="Recortes dos dados"></div>
             <button type="button" id="healthMapReset" class="theme-action" hidden>Todo o período</button>
@@ -56,12 +66,13 @@
         </div>
         <h3 class="health-overview-subtitle">Evolução anual</h3>
         <div id="healthYearTrend" class="health-year-trend"></div>
-        <h3 class="health-overview-subtitle">Calendário mensal</h3>
+        <h3 class="health-overview-subtitle" id="healthCalendarTitle">Calendário mensal</h3>
+        <p class="health-chart-note health-scroll-hint">Deslize para ver todos os meses.</p>
         <div id="healthHeatmap" class="health-heatmap" role="region" aria-label="Tabela de intensidade mensal" tabindex="0"></div>
         <p id="healthCalendarReading" class="health-map-summary" aria-live="polite" hidden></p>
         <p class="health-chart-note" id="healthCoverageNote"></p>
       </section>
-      <section class="panel health-panel health-table-panel" aria-labelledby="healthTableTitle">
+      <section class="panel health-panel health-table-panel" id="healthTablePanel" aria-labelledby="healthTableTitle">
         <div class="health-panel-head"><div><h2 id="healthTableTitle">Tabela da planilha do GAT 1</h2><p id="healthWorkbookScope"></p></div><button type="button" id="healthCsv" class="theme-action">Baixar CSV</button></div>
         <div class="health-table-scroll"><table>
           <caption id="healthCaption" class="sr-only"></caption>
