@@ -8,7 +8,7 @@ html .topbar .masthead { display: flex; justify-content: space-between; align-it
 .side-menu { position: sticky; top: 83px; margin-top: 20px; border-right: 1px solid var(--line); min-height: 245px; padding: 4px 13px 4px 0; }
 .side-menu nav { display: grid; gap: 5px; }
 .side-menu nav a { display: flex; align-items: center; gap: 9px; position: relative; padding: 11px 8px 11px 11px; border-radius: 5px; font-size: .84rem; font-weight: 600; transition: background-color .18s, color .18s; }
-.side-menu nav a[aria-current="location"] { color: var(--accent); background: var(--surface-alt); }
+.side-menu a[aria-current="location"] { color: var(--accent); background: var(--surface-alt); }
 .side-menu nav a[aria-current="location"]::before { content: ''; position: absolute; width: 3px; inset: 9px auto 9px 0; border-radius: 2px; background: var(--accent); }
 .side-menu nav a:hover { text-decoration: none; background: var(--surface-hover); }
 .side-menu svg, .menu-toggle svg { flex: none; width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; }
@@ -166,8 +166,8 @@ html[data-theme="dark"] :is(.chart-reference,.chart-reference-dot) { stroke: #df
   html .topbar .masthead { justify-content: start; }
   .masthead .theme-switch { margin-left: auto; }
   .menu-toggle { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface-alt); color: var(--accent); }
-  .side-menu { position: fixed; z-index: 65; inset: 65px auto 0 0; width: min(252px,78vw); margin: 0; padding: 17px 11px; background: var(--surface); transform: translateX(-104%); visibility: hidden; transition: transform .26s cubic-bezier(.23,1,.36,1), visibility .2s; }
-  .side-menu[data-open="true"] { transform: translateX(0); visibility: visible; }
+  .side-menu { position: fixed; z-index: 65; inset: 65px auto 0 0; width: min(252px,78vw); min-height: 0; margin: 0; padding: 17px 11px; overflow-y: auto; background: var(--surface); transform: translateX(-104%); visibility: hidden; transition: transform .26s cubic-bezier(.23,1,.36,1), visibility 0s .26s; }
+  .side-menu[data-open="true"] { transform: translateX(0); visibility: visible; transition-delay: 0s; }
   .menu-backdrop { display: block; position: fixed; z-index: 62; inset: 65px 0 0; width: 100%; background: #11292273; animation: fade-in .18s ease both; }
 }
 @media (max-width: 650px) {

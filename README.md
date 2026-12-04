@@ -2,10 +2,11 @@
 
 O painel do PET-Saúde Clima, GAT 1, abre com a escolha entre **Clima em Goiás** e **Saúde em Goiás**. Os dois painéis têm endereços próprios e compartilham a preferência de tema claro ou escuro. [Clima em Goiás](https://th3ai99la.github.io/dev_pet_gat1_saude/clima.html) · [Saúde em Goiás](https://th3ai99la.github.io/dev_pet_gat1_saude/saude.html)
 
-## Navegação no celular
+## Navegação
 
-- Em **Clima**, o menu superior abre as seções do painel. Os controles do mapa ficam ao lado do período e o botão **Estado inteiro** volta ao enquadramento estadual.
-- Em **Saúde**, os atalhos levam ao mapa, ao gráfico, ao calendário e à tabela. **Ver gráfico** e **Ver mapa** permitem alternar entre os dois blocos. No calendário, deslize na horizontal para ver todos os meses. O ano fica visível durante a rolagem.
+- Os dois painéis têm um menu lateral com as suas seções, fontes e um link para o outro painel. No celular, toque no botão de menu do cabeçalho para abrir os atalhos.
+- Em **Clima**, o botão **Estado inteiro** volta ao enquadramento estadual.
+- Em **Saúde**, o menu leva ao mapa, aos gráficos, à evolução anual, ao calendário e à tabela. No celular, use também **Ver gráfico** e **Ver mapa** para alternar entre esses blocos. Deslize o calendário na horizontal para ver todos os meses. O ano fica visível durante a rolagem.
 - A página inicial e os painéis usam transições curtas. As animações acrescentadas respeitam a preferência de movimento reduzido do sistema.
 
 ## Clima em Goiás
