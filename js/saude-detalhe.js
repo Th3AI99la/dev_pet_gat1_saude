@@ -4,6 +4,7 @@ const NUMBER = new Intl.NumberFormat('pt-BR');
 const countLabel = count => count === null ? 'Sem dados' : NUMBER.format(count);
 const MONTHS = 'Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' ');
 const SHORT = MONTHS.map(month => month.slice(0, 3));
+const MAP_LABEL_VERTICAL_OFFSET = { '5207': 5, '5208': 16 };
 
 function sum(values) {
   const present = values.filter(value => typeof value === 'number');
@@ -95,11 +96,20 @@ export function mountHealthMap(official, geometry, getKey, getTopic, periodStatu
       <path d="M0 0v8" class="health-missing-line"></path></pattern></defs>${stateOutline}` + visible.map(area => {
       const shape = geometry.regions[area.code];
       const label = `${area.label} · ${countLabel(area.count)}`;
-      const [x, y] = shape.labelPosition;
+      const [x, anchorY] = shape.labelPosition;
+      const y = anchorY + (MAP_LABEL_VERTICAL_OFFSET[area.code] ?? 0);
+      const nameLines = area.label.split(/(?<=-)/);
+      const name = nameLines.map((line, index) => {
+        const offset = index ? 1.05 : -0.5 * nameLines.length;
+        return `<tspan class="health-map-name" x="${x}" dy="${offset}em">${escape(line)}</tspan>`;
+      }).join('');
       return `<path class="health-region" d="${escape(shape.path)}" fill="${shade(area.count)}" fill-rule="evenodd"
         role="button" tabindex="0" aria-pressed="${area.code === region}" data-region="${area.code}" aria-label="${escape(label)}">
-        <title>${escape(label)}</title></path><text class="health-map-count" x="${x}" y="${y}" dominant-baseline="central"
-        text-anchor="middle" aria-hidden="true">${area.count === null ? '—' : countLabel(area.count)}</text>`;
+        <title>${escape(label)}</title></path>
+        <text class="health-map-label" x="${x}" y="${y}" dominant-baseline="central" text-anchor="middle" aria-hidden="true">
+          ${name}
+          <tspan class="health-map-count" x="${x}" dy="1.1em">${area.count === null ? '—' : countLabel(area.count)}</tspan>
+        </text>`;
     }).join('');
     let scale = 1;
     if (region) {
