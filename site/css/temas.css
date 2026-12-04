@@ -78,7 +78,8 @@ html[data-theme="dark"] .health-topics button[aria-pressed="true"] { background:
 .health-state { fill: var(--surface); }
 .health-region { stroke: none; vector-effect: non-scaling-stroke; cursor: pointer; }
 .health-region:hover { fill-opacity: .86; }
-.health-region:focus-visible { outline: none; stroke: var(--focus-ring, var(--ink)); stroke-width: 3px; }
+.health-region:focus { outline: none; }
+.health-region:focus-visible { stroke: var(--focus-ring, var(--ink)); stroke-width: 3px; }
 .health-map-count {
   pointer-events: none; fill: #20232a; stroke: #fffaf2; stroke-width: calc(3px * var(--health-map-scale, 1));
   paint-order: stroke; stroke-linejoin: round; font-size: calc(18px * var(--health-map-scale, 1)); font-weight: 700;
