@@ -76,13 +76,21 @@ html[data-theme="dark"] .health-topics button[aria-pressed="true"] { background:
 .health-panel-head p, .health-chart-note, .health-map-detail { color: var(--muted); font-size: .78rem; margin-top: 6px; }
 .health-map { display: block; width: 100%; height: auto; max-height: 380px; margin: 16px 0 10px; background: var(--surface-alt); border-radius: 8px; }
 .health-state { fill: var(--surface); }
-.health-region { stroke: none; vector-effect: non-scaling-stroke; cursor: pointer; }
+.health-region {
+  stroke: #28332f; stroke-opacity: .74; stroke-width: .9px;
+  stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer;
+}
 .health-region:hover { fill-opacity: .86; }
 .health-region:focus { outline: none; }
-.health-region:focus-visible { stroke: var(--focus-ring, var(--ink)); stroke-width: 3px; }
+.health-region:focus-visible { stroke: var(--focus-ring, var(--ink)); stroke-opacity: 1; stroke-width: 3px; }
+.health-map-label { pointer-events: none; paint-order: stroke; stroke-linejoin: round; font-weight: 700; }
+.health-map-name {
+  fill: #fffaf2; stroke: #242926; stroke-width: calc(3px * var(--health-map-scale, 1));
+  font-size: calc(18px * var(--health-map-scale, 1));
+}
 .health-map-count {
-  pointer-events: none; fill: #20232a; stroke: #fffaf2; stroke-width: calc(3px * var(--health-map-scale, 1));
-  paint-order: stroke; stroke-linejoin: round; font-size: calc(18px * var(--health-map-scale, 1)); font-weight: 700;
+  fill: #20232a; stroke: #fffaf2; stroke-width: calc(3px * var(--health-map-scale, 1));
+  font-size: calc(20px * var(--health-map-scale, 1));
 }
 .health-missing-base { fill: var(--surface-alt); }
 .health-missing-line { stroke: var(--muted); stroke-width: 2px; }
@@ -163,7 +171,7 @@ button.health-bar[aria-pressed="true"] { background: var(--surface-alt); font-we
 .health-touch-link, .health-scroll-hint { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  #healthMap :is(.health-region,.health-map-count) { animation: dashboard-fade .2s ease-out; }
+  #healthMap :is(.health-region,.health-map-label) { animation: dashboard-fade .2s ease-out; }
   .health-bar > i { animation: health-bar-in .22s ease-out; transform-origin: left; }
   .health-topics button, .theme-action { transition: background-color .18s, border-color .18s; }
   @keyframes health-bar-in {
