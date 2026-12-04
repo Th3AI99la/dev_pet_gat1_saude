@@ -45,8 +45,6 @@ html[data-theme="dark"] .theme-climate { --card-ink: #e9dcff; --card-bg: #372950
 html[data-theme="dark"] .theme-health { --card-ink: #cdf2e0; --card-bg: #17443b; }
 
 .health-main { padding-bottom: 42px; }
-.theme-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 16px 0; }
-.theme-nav a[aria-current] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .health-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 24px 0; }
 .health-heading h1 { font-size: clamp(2.15rem, 5.5vw, 4.5rem); }
 .health-heading p { margin-top: 10px; color: var(--muted); }
@@ -90,7 +88,7 @@ html[data-theme="dark"] .health-topics button[aria-pressed="true"] { background:
 .health-legend .health-missing-swatch {
   background: repeating-linear-gradient(-45deg, var(--surface-alt) 0 3px, var(--muted) 3px 4px);
 }
-#healthMapPanel { scroll-margin-top: 76px; }
+.health-main :is(#healthMapPanel,#healthChartPanel,#healthOverview,#healthCalendarTitle,#healthTablePanel,#healthSources) { scroll-margin-top: 86px; }
 .health-map-summary {
   margin: 10px 0 0; padding: 7px 9px; background: var(--surface-alt);
   border-left: 3px solid var(--health-accent); border-radius: 4px; font-size: .88rem; font-weight: 650;
@@ -161,7 +159,7 @@ button.health-bar[aria-pressed="true"] { background: var(--surface-alt); font-we
 .health-heatmap button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; font-weight: 700; }
 .heatmap-missing { background: var(--surface-alt); color: var(--muted); }
 
-.health-mobile-links, .health-touch-link, .health-scroll-hint { display: none; }
+.health-touch-link, .health-scroll-hint { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   #healthMap :is(.health-region,.health-map-count) { animation: dashboard-fade .2s ease-out; }
@@ -174,15 +172,13 @@ button.health-bar[aria-pressed="true"] { background: var(--surface-alt); font-we
 
 @media (max-width: 840px) {
   .health-grid { grid-template-columns: minmax(0,1fr); }
-  .health-mobile-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
-  .health-touch-link { display: inline-flex; }
-  :is(.health-mobile-links a,.health-touch-link) {
+  .health-touch-link {
+    display: inline-flex;
     align-items: center; justify-content: center; min-height: 44px; padding: 5px 10px;
     border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink); font-size: .74rem;
   }
   .health-panel-head.with-shortcut { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; align-items: flex-start; }
   .health-panel-head.with-shortcut > div { flex: 1 1 205px; }
-  :is(#healthMapPanel,#healthChartPanel,#healthCalendarTitle,#healthTablePanel) { scroll-margin-top: 82px; }
 }
 @media (max-width: 600px) {
   .theme-choices, .theme-heading, .health-topics { grid-template-columns: minmax(0,1fr); }

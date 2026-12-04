@@ -14,23 +14,34 @@
 <body>
   <a class="skip" href="#saude">Pular para o painel</a>
   <header class="topbar">
-    <div class="frame theme-header">
+    <div class="frame masthead">
+      <button type="button" id="menuToggle" class="menu-toggle" aria-controls="sideMenu" aria-expanded="false" aria-label="Abrir menu lateral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <a href="./" class="brand"><img src="assets/logo-pet-saude-clima.jpg" alt="" width="48" height="48"><span>PET-Saúde Clima<small>UEG · GAT 1 · Goiás</small></span></a>
       <button type="button" id="themeToggle" class="theme-switch" aria-pressed="false" aria-label="Ativar modo escuro"><span id="themeIcon" aria-hidden="true">☾</span><span id="themeLabel">Escuro</span></button>
     </div>
   </header>
-  <main id="saude" class="frame health-main">
-    <nav class="theme-nav" aria-label="Temas"><a href="./">Início</a><a href="clima.html">Clima em Goiás</a><a href="saude.html" aria-current="page">Saúde em Goiás</a></nav>
+
+  <div class="frame dashboard-shell">
+    <button type="button" id="menuBackdrop" class="menu-backdrop" aria-label="Fechar menu lateral" tabindex="-1" hidden></button>
+    <aside id="sideMenu" class="side-menu">
+      <nav aria-label="Seções de saúde">
+        <a href="#healthMapPanel" aria-current="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>Mapa</a>
+        <a href="#healthChartPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-4 3 2 5-6"/></svg>Gráficos</a>
+        <a href="#healthOverview" data-health-overview-link hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 15l4-5 4 2 6-7m-4 0h4v4"/></svg>Evolução no tempo</a>
+        <a href="#healthCalendarTitle" data-health-overview-link hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h2m3 0h2"/></svg>Calendário</a>
+        <a href="#healthTablePanel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M4 14h16M10 9v11"/></svg>Tabela</a>
+      </nav>
+      <a class="side-source" href="#healthSources">Fontes e critérios</a>
+      <a class="side-source" href="clima.html">Clima em Goiás ↗</a>
+    </aside>
+
+  <main id="saude" class="dashboard-main health-main">
     <div class="health-heading">
       <div><h1>Saúde em Goiás</h1><p>Registros por residência em Goiás, de 2018 a 2026.</p></div>
       <p class="health-data-status">2025 preliminar · 2026 parcial</p>
     </div>
     <div id="healthStatus" class="loading" role="status">Carregando os indicadores…</div>
     <div id="healthContent" hidden>
-      <nav class="health-mobile-links" aria-label="Seções de saúde">
-        <a href="#healthMapPanel">Mapa</a><a href="#healthChartPanel">Gráfico</a>
-        <a href="#healthCalendarTitle">Calendário</a><a href="#healthTablePanel">Tabela</a>
-      </nav>
       <section aria-label="Condição de saúde">
         <div id="healthTopics" class="health-topics"></div>
       </section>
@@ -80,7 +91,7 @@
           <tbody id="healthRows"></tbody><tfoot id="healthTotalRow"></tfoot>
         </table></div>
       </section>
-      <details class="panel health-panel health-method" open>
+      <details id="healthSources" class="panel health-panel health-method" open>
         <summary>Fontes e como interpretar</summary>
         <p id="healthSource"></p>
         <p id="healthTopicNote"></p>
@@ -94,5 +105,6 @@
       </details>
     </div>
   </main>
+  </div>
 </body>
 </html>

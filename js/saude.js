@@ -1,5 +1,6 @@
 import { byId as $, escapeHtml as escape, mountTheme } from './ui.js';
 import { mountHealthMap } from './saude-detalhe.js';
+import { mountMenu } from './navegacao.js';
 
 const NUMBER = new Intl.NumberFormat('pt-BR');
 const PERCENT = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 2 });
@@ -72,6 +73,9 @@ function renderTopic() {
   $('healthSource').textContent = `Planilha do GAT 1 (XLS-004), aba ${current.sheet.trim()}. Origem indicada na planilha: ${sourceNames[current.source]} (${current.source}), Ministério da Saúde.`;
   $('healthTopicNote').textContent = topicNotes[selected.topic];
   healthMap.update();
+  for (const link of $('sideMenu').querySelectorAll('[data-health-overview-link]')) {
+    link.hidden = $('healthOverview').hidden;
+  }
   renderDistribution();
 }
 
@@ -144,6 +148,9 @@ async function start() {
   renderTopic();
   $('healthStatus').hidden = true;
   $('healthContent').hidden = false;
+  const initialSection = $(location.hash.slice(1));
+  if (initialSection && $('healthContent').contains(initialSection)) initialSection.scrollIntoView({ behavior: 'instant' });
+  mountMenu();
 }
 
 start().catch(error => {
