@@ -274,7 +274,6 @@ html .map-metrics .metric[aria-pressed="true"] { box-shadow: inset 0 -3px var(--
   .map-regions button { min-height: 40px; }
   .map-legend-swatches { grid-template-columns: repeat(2,minmax(0,1fr)); }
   #mapLegendTerms { display: grid; grid-template-columns: minmax(0,1fr); }
-  html #mapStage .map-tools .map-tool { min-height: 40px; }
 }
 
 /* ---------- Lista de municípios (painel lateral) ---------- */
@@ -329,11 +328,17 @@ html .map-ranking button i {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  html #mapStage .map-tool { box-shadow: none; }
+  html #mapStage .map-tool { min-height: 44px; min-width: 44px; box-shadow: none; }
   html #mapStage .map-hint { bottom: 64px; }
   html #mapStage #map { max-height: none; }
+  html .map-metrics .metric, .map-regions button { min-height: 44px; }
 }
 
 @media (max-width: 420px) {
-  html #mapStage .map-reset-view { font-size: 0; gap: 0; padding-inline: 0; min-width: 36px; }
+  html #mapStage .map-topline { gap: 4px 8px; }
+  html #mapStage .map-reset-view { font-size: .69rem; gap: 4px; padding-inline: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html #mapStage #map.map-state-selected .state-selection-outline { animation: none; }
 }
